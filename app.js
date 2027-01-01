@@ -1,11 +1,15 @@
 let dragInfo = null;
 let routeTransform = { scale: 1, x: 0, y: 0 };
+let lvlTransform = { scale: 1, x: 0, y: 0 };
 
 function canEditWorld() { return currentRole === 'dm' || currentRole === 'admin'; }
 function canEditTasksAndParty() { return currentRole === 'player' || currentRole === 'dm' || currentRole === 'admin'; }
 
 function showDmJoke() {
-  openCardModal('<div style="font-size:11px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:20px; margin:4px 0 8px;">На вас с неба летит рояль!</h3><p style="font-size:14px;">У вас нет доступа Мастера или Администратора для изменения параметров острова.</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял</button>');
+  const list = worldState.jokes || [];
+  const j = list.length ? list[Math.floor(Math.random() * list.length)] : { title: "Барьер Мастера", text: "У вас нет доступа для изменения параметров острова.", img: "" };
+  const imgHtml = j.img ? '<img src="' + j.img + '" style="max-width:180px; max-height:110px; object-fit:contain; display:block; margin:6px auto; border-radius:6px;" />' : '';
+  openCardModal('<div style="font-size:11px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:20px; margin:4px 0 6px;">' + j.title + '</h3>' + imgHtml + '<p style="font-size:14px;">' + j.text + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял</button>');
 }
 
 async function loadFromCloud() {
@@ -14,11 +18,13 @@ async function loadFromCloud() {
     const data = await res.json();
     if (data && data.stats) {
       worldState = Object.assign({}, worldState, data);
-      worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "" }, data.appearance || {});
+      worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "", modalFrame: "", icons: {} }, data.appearance || {});
+      worldState.appearance.icons = Object.assign({}, worldState.appearance.icons, (data.appearance && data.appearance.icons) || {});
       worldState.security = Object.assign({}, worldState.security, data.security || {});
       ['alerts','zones','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
         worldState[k] = data[k] || worldState[k] || [];
       });
+      worldState.jokes = (data.jokes && data.jokes.length) ? data.jokes : worldState.jokes;
       worldState.party = data.party || worldState.party;
       worldState.levels = data.levels || worldState.levels;
     } else {
@@ -50,7 +56,7 @@ setInterval(async function() {
     const data = await res.json();
     if (data && data.stats) {
       worldState = Object.assign({}, worldState, data);
-      worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "" }, data.appearance || {});
+      worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "", modalFrame: "", icons: {} }, data.appearance || {});
       ['alerts','zones','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
         worldState[k] = data[k] || worldState[k] || [];
       });
@@ -67,6 +73,32 @@ function applyAppearance() {
   document.body.style.backgroundSize = (ap.bgScale || 500) + "px auto";
   const bpImg = document.getElementById('blueprintImg');
   if (bpImg) bpImg.src = ap.customBlueprint || "blueprint.png";
+
+  ['cardModalBody', 'authScrollModal', 'maintModalCard'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (ap.modalFrame) { el.classList.add('custom-frame'); el.style.backgroundImage = "url('" + ap.modalFrame + "')"; }
+    else { el.classList.remove('custom-frame'); el.style.backgroundImage = ""; }
+  });
+
+  const ic = ap.icons || {};
+  const roleMap = [
+    { box: 'boxRoleDm', key: 'role_dm', fallback: '<span style="font-size:32px; color:var(--crimson);">☀</span>' },
+    { box: 'boxRoleAdmin', key: 'role_admin', fallback: '<span style="font-size:32px; color:var(--crimson);">⚙</span>' },
+    { box: 'boxRolePlayer', key: 'role_player', fallback: '<span style="font-size:26px; color:var(--crimson);">20 / 1</span>' },
+    { box: 'boxRoleGuest', key: 'role_guest', fallback: '<span style="font-size:30px; color:var(--slate);">👁</span>' }
+  ];
+  roleMap.forEach(function(r) {
+    const el = document.getElementById(r.box);
+    if (el) el.innerHTML = ic[r.key] ? '<img src="' + ic[r.key] + '" alt="" />' : r.fallback;
+  });
+
+  const mvBox = document.getElementById('maintVisualBox');
+  if (mvBox) {
+    mvBox.innerHTML = ic.maint_tsreke
+      ? '<img src="' + ic.maint_tsreke + '" style="max-width:210px; max-height:130px; object-fit:contain;" />'
+      : '<svg width="190" height="100" viewBox="0 0 200 110"><rect x="74" y="20" width="52" height="28" fill="#D4C5AE" stroke="#8F3329" stroke-width="1.5"/><g transform="translate(38,54)"><ellipse cx="22" cy="24" rx="14" ry="8" fill="#8C6239" stroke="#241B15" stroke-width="1.5"/><path d="M10,22 Q2,8 14,4 Q20,2 18,9" fill="none" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/><path d="M24,16 A9,8 0 0,1 40,16 Z" fill="#E6B422" stroke="#241B15" stroke-width="1"/></g><g transform="translate(114,54)"><ellipse cx="26" cy="24" rx="14" ry="8" fill="#8C6239" stroke="#241B15" stroke-width="1.5"/><path d="M38,22 Q46,8 34,4 Q28,2 30,9" fill="none" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/><path d="M8,16 A9,8 0 0,1 24,16 Z" fill="#E6B422" stroke="#241B15" stroke-width="1"/></g></svg>';
+  }
 }
 
 function compressImageFile(file, maxDim, quality, callback) {
@@ -79,8 +111,7 @@ function compressImageFile(file, maxDim, quality, callback) {
         if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
         else { w = Math.round(w * maxDim / h); h = maxDim; }
       }
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       callback(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', quality));
     };
@@ -90,26 +121,58 @@ function compressImageFile(file, maxDim, quality, callback) {
 }
 
 function uploadSeamlessBg(e) {
-  const file = e.target.files[0];
-  if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 700, 0.82, async function(dataUrl) {
-    worldState.appearance.customBg = dataUrl;
-    applyAppearance(); await saveToCloud();
-  });
+  const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
+  compressImageFile(file, 700, 0.82, async function(d) { worldState.appearance.customBg = d; applyAppearance(); await saveToCloud(); });
 }
 async function resetSeamlessBg() { if (currentRole === 'admin') { worldState.appearance.customBg = ""; applyAppearance(); await saveToCloud(); } }
-function previewBgScale(val) { document.getElementById('bgScaleLabel').textContent = val + " px"; document.body.style.backgroundSize = val + "px auto"; }
-async function saveBgScale(val) { if (currentRole === 'admin') { worldState.appearance.bgScale = Number(val); await saveToCloud(); } }
+function previewBgScale(v) { document.getElementById('bgScaleLabel').textContent = v + " px"; document.body.style.backgroundSize = v + "px auto"; }
+async function saveBgScale(v) { if (currentRole === 'admin') { worldState.appearance.bgScale = Number(v); await saveToCloud(); } }
 
 function uploadBlueprintFile(e) {
-  const file = e.target.files[0];
-  if (!file || !canEditWorld()) return;
-  compressImageFile(file, 1400, 0.88, async function(dataUrl) {
-    worldState.appearance.customBlueprint = dataUrl;
-    applyAppearance(); await saveToCloud();
-  });
+  const file = e.target.files[0]; if (!file || !canEditWorld()) return;
+  compressImageFile(file, 1400, 0.88, async function(d) { worldState.appearance.customBlueprint = d; applyAppearance(); await saveToCloud(); });
+}
+function uploadModalFrame(e) {
+  const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
+  compressImageFile(file, 900, 0.88, async function(d) { worldState.appearance.modalFrame = d; applyAppearance(); await saveToCloud(); });
+}
+async function resetModalFrame() { if (currentRole === 'admin') { worldState.appearance.modalFrame = ""; applyAppearance(); await saveToCloud(); } }
+
+function uploadCustomIcon(e, key) {
+  const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
+  compressImageFile(file, 320, 0.86, async function(d) { worldState.appearance.icons = worldState.appearance.icons || {}; worldState.appearance.icons[key] = d; applyAppearance(); renderAll(); await saveToCloud(); });
+}
+async function clearCustomIcon(key) { if (currentRole === 'admin') { delete worldState.appearance.icons[key]; applyAppearance(); renderAll(); await saveToCloud(); } }
+function uploadHeroAvatar(e, hi) {
+  const file = e.target.files[0]; if (!file || !canEditTasksAndParty()) return;
+  compressImageFile(file, 260, 0.84, async function(d) { worldState.party[hi].avatar = d; renderParty(); await saveToCloud(); });
 }
 
+function addJokeModal() {
+  if (currentRole !== 'admin') return;
+  openCardModal('<h3 style="font-size:19px;">Новая шутка</h3><input type="text" id="njTitle" placeholder="Заголовок..." /><textarea id="njText" rows="3" placeholder="Текст шутки..."></textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNewJoke()">Добавить</button></div>');
+}
+async function saveNewJoke() {
+  const title = document.getElementById('njTitle').value.trim(), text = document.getElementById('njText').value.trim();
+  if (!title || !text) return;
+  worldState.jokes.push({ id: "jk_" + Date.now(), title: title, text: text, img: "" });
+  closeCardModal(); renderDesignPanel(); await saveToCloud();
+}
+function editJokeModal(i) {
+  if (currentRole !== 'admin') return;
+  const jk = worldState.jokes[i];
+  openCardModal('<h3 style="font-size:19px;">Редактировать шутку</h3><input type="text" id="ejTitle" value="' + jk.title + '" /><textarea id="ejText" rows="3">' + jk.text + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitJoke(' + i + ')">Сохранить</button></div>');
+}
+async function commitJoke(i) {
+  worldState.jokes[i].title = document.getElementById('ejTitle').value.trim() || worldState.jokes[i].title;
+  worldState.jokes[i].text = document.getElementById('ejText').value.trim() || worldState.jokes[i].text;
+  closeCardModal(); renderDesignPanel(); await saveToCloud();
+}
+function uploadJokeImg(e, i) {
+  const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
+  compressImageFile(file, 450, 0.85, async function(d) { worldState.jokes[i].img = d; renderDesignPanel(); await saveToCloud(); });
+}
+async function deleteJoke(i) { if (currentRole === 'admin') { worldState.jokes.splice(i, 1); renderDesignPanel(); await saveToCloud(); } }
 function pickRandomQuestion(role) {
   const list = role === 'player' ? (worldState.security.playerQuestions || []) : (worldState.security.dmQuestions || []);
   if (!list.length) return { id: "def", q: "Введите кодовое слово:", a: "Акко", kw: "акко", typoJoke: false };
@@ -214,8 +277,13 @@ async function submitAuthChallenge() {
 }
 
 function showD20Result(num, title, subtitle) {
+  const ic = (worldState.appearance && worldState.appearance.icons) || {};
+  const customDice = num === 20 ? ic.dice_20 : ic.dice_1;
   const color = num === 20 ? '#4E6E50' : '#8F3329';
-  openCardModal('<div style="font-size:11px; color:var(--gold);">ПРОВЕРКА ДОСТУПА</div><h3 style="font-size:22px; margin:4px 0 8px;">' + title + '</h3><svg width="96" height="96" viewBox="0 0 110 110" style="margin:4px auto;"><polygon points="55,10 95,33 95,77 55,100 15,77 15,33" fill="' + color + '" stroke="#B08238" stroke-width="2.2"/><text x="55" y="64" text-anchor="middle" fill="#FAF4E8" font-family="Pangolin, cursive" font-size="28">' + num + '</text></svg><p style="font-size:14px;">' + subtitle + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Продолжить</button>');
+  const diceHtml = customDice
+    ? '<img src="' + customDice + '" style="width:96px; height:96px; object-fit:contain; margin:4px auto; display:block;" />'
+    : '<svg width="96" height="96" viewBox="0 0 110 110" style="margin:4px auto;"><polygon points="55,10 95,33 95,77 55,100 15,77 15,33" fill="' + color + '" stroke="#B08238" stroke-width="2.2"/><text x="55" y="64" text-anchor="middle" fill="#FAF4E8" font-family="Pangolin, cursive" font-size="28">' + num + '</text></svg>';
+  openCardModal('<div style="font-size:11px; color:var(--gold);">ПРОВЕРКА ДОСТУПА</div><h3 style="font-size:22px; margin:4px 0 8px;">' + title + '</h3>' + diceHtml + '<p style="font-size:14px;">' + subtitle + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Продолжить</button>');
 }
 
 function setVisualMode(mode) {
@@ -223,9 +291,46 @@ function setVisualMode(mode) {
     document.getElementById('view-' + m).classList.toggle('hidden', m !== mode);
     document.getElementById('vmode-' + m).classList.toggle('active', m === mode);
   });
-  if (mode === 'lvl') selectLevel(currentLevelIdx);
+  if (mode === 'lvl') { selectLevel(currentLevelIdx); initLevelPanZoom(); }
 }
 function resetCamera3D() { const mv = document.getElementById('akkoModel'); if (mv) mv.cameraOrbit = "35deg 68deg 105%"; }
+
+function initLevelPanZoom() {
+  ['lvlViewport', 'fsLvlViewport'].forEach(function(vpId) {
+    const vp = document.getElementById(vpId);
+    if (!vp || vp.dataset.pzReady) return;
+    vp.dataset.pzReady = "1";
+    vp.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const ns = Math.min(5, Math.max(0.8, lvlTransform.scale * factor));
+      lvlTransform.x = mx - (mx - lvlTransform.x) * (ns / lvlTransform.scale);
+      lvlTransform.y = my - (my - lvlTransform.y) * (ns / lvlTransform.scale);
+      lvlTransform.scale = ns;
+      applyLevelTransform();
+    }, { passive: false });
+
+    let pan = false, sx = 0, sy = 0;
+    vp.addEventListener('pointerdown', function(e) {
+      if (drawingZoneMode) return;
+      if (e.button === 1) e.preventDefault();
+      pan = true; sx = e.clientX - lvlTransform.x; sy = e.clientY - lvlTransform.y;
+    });
+    window.addEventListener('pointermove', function(e) {
+      if (!pan || drawingZoneMode) return;
+      lvlTransform.x = e.clientX - sx; lvlTransform.y = e.clientY - sy;
+      applyLevelTransform();
+    });
+    window.addEventListener('pointerup', function() { pan = false; });
+  });
+}
+function applyLevelTransform() {
+  const t = "translate(" + lvlTransform.x + "px, " + lvlTransform.y + "px) scale(" + lvlTransform.scale + ")";
+  ['lvlTransformLayer', 'fsLvlTransformLayer'].forEach(function(id) { const el = document.getElementById(id); if (el) el.style.transform = t; });
+}
+function resetLevelZoom() { lvlTransform = { scale: 1, x: 0, y: 0 }; applyLevelTransform(); }
 
 function selectLevel(idx) {
   currentLevelIdx = idx;
@@ -235,13 +340,18 @@ function selectLevel(idx) {
   document.getElementById('levelImg').src = idx + ".png";
   document.getElementById('fsLevelTitle').textContent = lvl.name;
   document.getElementById('fsLevelImg').src = idx + ".png";
-  document.getElementById('levelPlacesList').innerHTML = (lvl.places || []).map(function(pl, pIdx) {
+
+  const placesHtml = (lvl.places || []).map(function(pl, pIdx) {
     return '<div class="stat-box" style="margin:0; padding:6px 8px;"><div class="row-between"><b class="inline-edit" onclick="editLevelPlace(' + idx + ',' + pIdx + ')">' + pl.name + '</b>' + (canEditWorld() ? '<button class="btn btn-sm" onclick="deleteLevelPlace(' + idx + ',' + pIdx + ')">✕</button>' : '') + '</div><div class="muted inline-edit" onclick="editLevelPlace(' + idx + ',' + pIdx + ')">' + pl.desc + '</div></div>';
   }).join('');
+
+  document.getElementById('levelPlacesList').innerHTML = placesHtml;
+  const fsPl = document.getElementById('fsPlacesList');
+  if (fsPl) fsPl.innerHTML = placesHtml || '<div class="muted">Нет мест</div>';
   renderZones();
 }
 
-function openFullscreenMap() { selectLevel(currentLevelIdx); document.getElementById('fullscreenMapOverlay').classList.add('open'); }
+function openFullscreenMap() { selectLevel(currentLevelIdx); initLevelPanZoom(); document.getElementById('fullscreenMapOverlay').classList.add('open'); }
 function closeFullscreenMap() { document.getElementById('fullscreenMapOverlay').classList.remove('open'); }
 
 function addLevelPlaceModal() {
@@ -262,7 +372,6 @@ async function commitEditPlace(lIdx, pIdx) {
   closeCardModal(); selectLevel(lIdx); await saveToCloud();
 }
 async function deleteLevelPlace(lIdx, pIdx) { if (!canEditWorld()) return showDmJoke(); worldState.levels[lIdx].places.splice(pIdx, 1); selectLevel(lIdx); await saveToCloud(); }
-
 function toggleDrawZoneMode(isFullscreen, existingZoneId) {
   if (!canEditWorld()) return showDmJoke();
   drawingZoneMode = !drawingZoneMode;
@@ -335,12 +444,14 @@ async function commitEditZone(id) {
   if (z) { z.type = document.getElementById('ezType').value; z.title = document.getElementById('ezTitle').value.trim() || z.title; z.desc = document.getElementById('ezDesc').value.trim(); z.secret = document.getElementById('ezSecret').checked; }
   closeCardModal(); renderZones(); await saveToCloud();
 }
+
 function renderZones() {
   const visible = worldState.zones.filter(function(z) { return !z.secret || canEditWorld(); });
   document.getElementById('zonesCountLabel').textContent = visible.length;
   const cols = { place: { fill: "rgba(61,91,112,0.38)", stroke: "#3D5B70", tag: "Место" }, hole: { fill: "rgba(143,51,41,0.42)", stroke: "#8F3329", tag: "Пролом" }, rubble: { fill: "rgba(176,130,56,0.42)", stroke: "#B08238", tag: "Завал" }, danger: { fill: "rgba(105,62,130,0.42)", stroke: "#693E82", tag: "Опасность" } };
   let html = "";
-  visible.filter(function(z) { return z.mode === '2d' && Number(z.level) === Number(currentLevelIdx); }).forEach(function(z) {
+  const lvlZones = visible.filter(function(z) { return z.mode === '2d' && Number(z.level) === Number(currentLevelIdx); });
+  lvlZones.forEach(function(z) {
     const c = cols[z.type] || cols.place;
     html += '<polygon points="' + z.points.join(' ') + '" fill="' + c.fill + '" stroke="' + c.stroke + '" stroke-width="0.9" onclick="showZoneDetails(\'' + z.id + '\')" />';
   });
@@ -354,10 +465,13 @@ function renderZones() {
     b.onclick = function(e) { e.stopPropagation(); showZoneDetails(z.id); }; mv.appendChild(b);
   });
 
-  document.getElementById('zonesListContainer').innerHTML = visible.length ? visible.map(function(z) {
+  function buildZoneCard(z) {
     const c = cols[z.type] || cols.place;
     return '<div class="stat-box" style="margin:0; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;" onclick="jumpToZone(\'' + z.id + '\')"><div><b>[' + c.tag + '] ' + z.title + '</b><div class="muted">' + (z.mode === '3d' ? '3D-модель' : (worldState.levels[z.level]?.name || '')) + (z.desc ? ' • ' + z.desc : '') + '</div></div>' + (canEditWorld() ? '<div style="display:flex; gap:4px;"><button class="btn btn-sm" onclick="event.stopPropagation(); editZoneModal(\'' + z.id + '\')">✎</button><button class="btn btn-sm" onclick="event.stopPropagation(); deleteZone(\'' + z.id + '\')">✕</button></div>' : '') + '</div>';
-  }).join('') : '<div class="muted">Отмеченных мест, проломов и завалов пока нет.</div>';
+  }
+  document.getElementById('zonesListContainer').innerHTML = visible.length ? visible.map(buildZoneCard).join('') : '<div class="muted">Отмеченных мест, проломов и завалов пока нет.</div>';
+  const fsZ = document.getElementById('fsZonesList');
+  if (fsZ) fsZ.innerHTML = lvlZones.length ? lvlZones.map(buildZoneCard).join('') : '<div class="muted">На этом уровне отметок нет</div>';
 }
 
 function jumpToZone(id) {
@@ -393,6 +507,40 @@ async function addLogRowModal() {
   const nextD = (worldState.dailyLog.length ? Math.max.apply(null, worldState.dailyLog.map(function(x) { return Number(x.day); })) : 0) + 1;
   worldState.dailyLog.push({ day: nextD, struct: "", energy: "", food: "", water: "", tsreke: "" });
   renderStats(); await saveToCloud();
+}
+
+function downloadHistoryTxt() {
+  const s = worldState.stats;
+  const lines = [
+    "=== ХРОНИКА ПОЛЁТА АККО (День " + worldState.route.currentDay + " / " + worldState.route.totalDays + ") ===",
+    "Дата в кампании: " + getFantasyDate(worldState.route.currentDay),
+    "Пройдено пути: " + Math.round((worldState.route.currentDay / 78) * 4100) + " из 4100 км",
+    "",
+    "--- ТЕКУЩИЕ ХАРАКТЕРИСТИКИ ---",
+    "Структура: " + s.struct + "% (" + s.structRate + ")",
+    "Энергохранилище: " + s.energy + " ед. (" + s.energyRate + ")",
+    "Пища: " + s.food + " ед. (расход: " + s.foodRate + ", прибыль: " + (s.foodGain || "+0/день") + ")",
+    "Вода: " + s.water + " (" + s.waterRate + ")",
+    "Цреке: " + s.tsreke,
+    "Полёт: " + s.speed + " | " + s.altitude,
+    "Камушки пульта: " + worldState.gems.map(function(g) { return g.name + (g.active ? " [ВСТАВЛЕН]" : " [нет]"); }).join(", "),
+    "",
+    "--- ЖИТЕЛИ И НИПЫ ---",
+    "Жители: " + (worldState.residents || []).map(function(r) { return r.name + (r.count ? " (" + r.count + ")" : ""); }).join("; "),
+    "НИПы: " + (worldState.npcs || []).map(function(n) { return n.name + " — " + n.note; }).join("; "),
+    "",
+    "--- ТЕКУЩИЕ ЭФФЕКТЫ ---"
+  ];
+  (worldState.effects || []).forEach(function(e) { lines.push(e.title + (e.desc ? " (" + e.desc + ")" : "")); });
+  lines.push("", "--- ЖУРНАЛ ПО ДНЯМ ---");
+  (worldState.dailyLog || []).forEach(function(r) {
+    lines.push("День " + r.day + ": Структура=" + (r.struct || "—") + " | Энергия=" + (r.energy || "—") + " | Пища=" + (r.food || "—") + " | Вода=" + (r.water || "—") + " | Цреке=" + (r.tsreke || "—"));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Akko_Day_" + worldState.route.currentDay + ".txt";
+  a.click();
 }
 
 function getSteps(key) { worldState.customSteps = worldState.customSteps || { struct: [-5, -1, 1, 5], energy: [-5, -1, 1, 5], food: [-5, -1, 1, 5], water: [-1, 1] }; return worldState.customSteps[key] || [-5, -1, 1, 5]; }
@@ -439,6 +587,7 @@ async function confirmAdvanceDay() {
 
   worldState.route.currentDay = Math.min(78, dayFinished + 1);
   closeCardModal(); renderAll(); await saveToCloud();
+  openCardModal('<h3 style="font-size:20px;">День ' + dayFinished + ' завершён!</h3><p class="muted">Данные записаны в журнал. Рекомендуем сохранить текстовую копию на случай сбоя.</p><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn btn-gold" style="flex:1;" onclick="downloadHistoryTxt()">Скачать .txt</button><button class="btn btn-primary" style="flex:1;" onclick="closeCardModal()">Готово</button></div>');
 }
 
 function addResidentModal() { if (!canEditWorld()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Добавить жителей</h3><input type="text" id="resN" placeholder="Народ..." /><input type="text" id="resC" placeholder="Кол-во..." /><input type="text" id="resM" placeholder="Примечание..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveRes()">Добавить</button></div>'); }
@@ -537,7 +686,7 @@ async function onDropItem(e, listType, targetIdx, extra) {
 }
 
 function addCharacterModal() { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Добавить персонажа</h3><input type="text" id="nhN" placeholder="Имя..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveChar()">Добавить</button></div>'); }
-async function saveChar() { const hero = document.getElementById('nhN').value.trim(); if (!hero) return; worldState.party.push({ hero: hero, goals: [] }); closeCardModal(); renderParty(); await saveToCloud(); }
+async function saveChar() { const hero = document.getElementById('nhN').value.trim(); if (!hero) return; worldState.party.push({ hero: hero, avatar: "", goals: [] }); closeCardModal(); renderParty(); await saveToCloud(); }
 function editHeroModal(hi) { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Редактировать имя</h3><input type="text" id="ehInp" value="' + worldState.party[hi].hero + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHero(' + hi + ')">Сохранить</button></div>'); }
 async function commitHero(hi) { const v = document.getElementById('ehInp').value.trim(); if (v) worldState.party[hi].hero = v; closeCardModal(); renderParty(); await saveToCloud(); }
 
@@ -581,7 +730,24 @@ function switchTab(t, b) {
   if (b) b.classList.add('active');
   if (t === 'route') initRoutePanZoom();
 }
-function openCardModal(h) { document.getElementById('cardModalBody').innerHTML = h; document.getElementById('cardModal').classList.add('open'); }
+
+function openCardModal(h) {
+  const body = document.getElementById('cardModalBody');
+  body.innerHTML = h;
+  document.getElementById('cardModal').classList.add('open');
+  const firstInp = body.querySelector('input[type="text"], input[type="number"], textarea');
+  if (firstInp) setTimeout(function() { firstInp.focus(); }, 60);
+}
 function closeCardModal() { document.getElementById('cardModal').classList.remove('open'); }
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    const modal = document.getElementById('cardModal');
+    if (modal && modal.classList.contains('open')) {
+      const okBtn = modal.querySelector('.btn-primary');
+      if (okBtn) { e.preventDefault(); okBtn.click(); }
+    }
+  }
+});
 
 loadFromCloud();
