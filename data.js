@@ -1,5 +1,5 @@
 const DB_URL = ["https://", "akko-4e7f1-default-rtdb.europe-west1.firebasedatabase.app"].join("");
-const DATA_NODE = "akkoGothicV3";
+const DATA_NODE = "akkoGothicV4";
 
 let currentRole = localStorage.getItem('akko_role') || 'guest';
 let selectedChallengeRole = null;
@@ -15,8 +15,55 @@ let worldState = {
   appearance: {
     customBg: "",
     bgScale: 500,
-    customBlueprint: ""
+    customBlueprint: "",
+    modalFrame: "",
+    icons: {
+      gem_diamond: "",
+      gem_garnet: "",
+      gem_topaz: "",
+      gem_emerald: "",
+      gem_sapphire: "",
+      role_dm: "",
+      role_admin: "",
+      role_player: "",
+      role_guest: "",
+      dice_20: "",
+      dice_1: "",
+      maint_tsreke: ""
+    }
   },
+  jokes: [
+    {
+      id: "jk1",
+      title: "На вас с неба летит рояль!",
+      text: "Ой, кажется у вас нет божественного доступа Мастера. Вы зашли на территорию Мастера — из облаков прямо в кусты рядом с вами пикирует концертный рояль!",
+      img: ""
+    },
+    {
+      id: "jk2",
+      title: "Это оказался Мимик!",
+      text: "Вы потянулись изменить свиток Мастера, но строка отрастила зубы и попыталась откусить вам палец.",
+      img: ""
+    },
+    {
+      id: "jk3",
+      title: "Всплеск Дикой магии!",
+      text: "Вы нажали кнопку Мастера, свиток чихнул искрами, и на ближайшие 10 минут вы превратились в сиреневый горшок с геранью.",
+      img: ""
+    },
+    {
+      id: "jk4",
+      title: "Критическая 1 на Ловкость рук!",
+      text: "Рука соскользнула, чернильница опрокинулась на пергамент, а мимо пролетавший фамильяр утащил ваше перо.",
+      img: ""
+    },
+    {
+      id: "jk5",
+      title: "Рука архимага Нетерила",
+      text: "Из пульта управления высунулась призрачная рука и легонько щёлкнула вас по носу: «Не твоя смена, смертный!»",
+      img: ""
+    }
+  ],
   security: {
     playerQuestions: [
       { id: "pq1", q: "Какой игрок планировался как «красная рубашка»?", a: "Шашог", kw: "шашог, гнолл", typoJoke: true }
@@ -160,6 +207,7 @@ let worldState = {
   party: [
     {
       hero: "Джейс",
+      avatar: "",
       goals: [
         { status: "started", text: "Навестить Китри Грассвейв, и попросить помочь с Илии" },
         { status: "unknown", text: "Узнать о возможном возвращении тела" },
@@ -174,6 +222,7 @@ let worldState = {
     },
     {
       hero: "Зисс",
+      avatar: "",
       goals: [
         { status: "started", text: "Стать сильнее" },
         { status: "urgent", text: "Стать ещё сильнее" },
@@ -184,6 +233,7 @@ let worldState = {
     },
     {
       hero: "Кэлия",
+      avatar: "",
       goals: [
         { status: "started", text: "Выжить" },
         { status: "urgent", text: "Вернуться к сёстрам (там ещё кажется ещё какая-то мелочь была (Нотчон), тоже заберём)" },
@@ -192,6 +242,7 @@ let worldState = {
     },
     {
       hero: "Лео",
+      avatar: "",
       goals: [
         { status: "done", text: "Достать хобов" },
         { status: "later", text: "Найти золото" },
@@ -205,6 +256,7 @@ let worldState = {
     },
     {
       hero: "Суахили ты когда-нибудь заполнишь свои цели или нет",
+      avatar: "",
       goals: []
     }
   ]
