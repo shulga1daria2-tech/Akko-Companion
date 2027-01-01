@@ -46,15 +46,11 @@ function mergeCloudData(data) {
 
 async function loadFromCloud() {
   try {
-    localStorage.removeItem('akko_local_backup');
     const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if (data && data.stats) {
-      mergeCloudData(data);
-    } else {
-      await saveToCloud();
-    }
+    if (data && data.stats) mergeCloudData(data);
+    else await saveToCloud();
     setSyncStatus(true, "Акко синхронизирован");
   } catch (e) { setSyncStatus(false, "Офлайн (" + e.message + ")"); }
   applyAppearance();
@@ -72,11 +68,8 @@ async function saveToCloud() {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     setSyncStatus(true, "Сохранено в облако");
-  } catch (e) {
-    setSyncStatus(false, "Ошибка записи: " + e.message);
-  } finally {
-    setTimeout(function() { isSavingNow = false; }, 1200);
-  }
+  } catch (e) { setSyncStatus(false, "Ошибка записи: " + e.message); }
+  finally { setTimeout(function() { isSavingNow = false; }, 1200); }
 }
 
 function setSyncStatus(ok, text) {
@@ -86,8 +79,7 @@ function setSyncStatus(ok, text) {
 
 setInterval(async function() {
   if (document.hidden || isSavingNow) return;
-  const modalOpen = document.getElementById('cardModal')?.classList.contains('open');
-  if (modalOpen) return;
+  if (document.getElementById('cardModal')?.classList.contains('open')) return;
   try {
     const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) return;
@@ -99,6 +91,7 @@ setInterval(async function() {
     }
   } catch (_) {}
 }, 10000);
+
 
 function applyAppearance() {
   const ap = worldState.appearance || {};
