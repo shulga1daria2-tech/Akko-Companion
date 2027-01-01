@@ -1,5 +1,5 @@
 const DB_URL = ["https://", "akko-4e7f1-default-rtdb.europe-west1.firebasedatabase.app"].join("");
-const DATA_NODE = "akkoGothicV4";
+const DATA_NODE = "akkoGothicLive";
 
 let currentRole = localStorage.getItem('akko_role') || 'guest';
 let selectedChallengeRole = null;
@@ -12,11 +12,17 @@ let currentLevelIdx = 0;
 
 let worldState = {
   maintenance: false,
+  partyWidth: 760,
   appearance: {
     customBg: "",
     bgScale: 500,
     customBlueprint: "",
     modalFrame: "",
+    cardTex: "",
+    cardTexSize: 320,
+    cardTexOpacity: 0.18,
+    cardTexTone: "none",
+    levelImages: {},
     icons: {
       gem_diamond: "",
       gem_garnet: "",
@@ -74,6 +80,8 @@ let worldState = {
     adminPin: "1404"
   },
   alerts: [],
+  activityLog: [],
+  lockedClicksCount: 0,
   stats: {
     struct: 10,
     structRate: "-2/день",
@@ -104,11 +112,11 @@ let worldState = {
     { day: 5, struct: "", energy: "", food: "", water: "", tsreke: "" }
   ],
   gems: [
-    { id: "diamond", name: "Алмаз", active: true },
-    { id: "garnet", name: "Гранат", active: false },
-    { id: "topaz", name: "Топаз", active: false },
-    { id: "emerald", name: "Изумруд", active: false },
-    { id: "sapphire", name: "Сапфир", active: false }
+    { id: "diamond", name: "Алмаз", color: "diamond", active: true },
+    { id: "garnet", name: "Гранат", color: "garnet", active: false },
+    { id: "topaz", name: "Топаз", color: "topaz", active: false },
+    { id: "emerald", name: "Изумруд", color: "emerald", active: false },
+    { id: "sapphire", name: "Сапфир", color: "sapphire", active: false }
   ],
   residents: [
     { id: "res1", name: "Хобгоблины", count: "8", note: "" }
@@ -136,7 +144,7 @@ let worldState = {
     },
     {
       id: "e4",
-      title: "4. Илии время от времени устраивает небольшие концерты. У нее потрясающий голос, и даже те, кто далек от искусства, слушая ее, ощущают прилив сил. Правда, репертуар пока очень ограничен.",
+      title: "4. Илии время от времени устраивает небольшие концерты. У нее потрясающий голос, и даже те, кто далек от искусства, слушая ее, ощущают прилив сил. Правда, репертуар пока пока очень ограничен.",
       desc: "Эффект: все жители Акко ежедневно получают кость бардовского вдохновения 1d4."
     },
     {
