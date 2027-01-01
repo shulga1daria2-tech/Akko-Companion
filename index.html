@@ -7,19 +7,19 @@
   <link rel="icon" type="image/png" href="akko_pin.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
-  <meta name="theme-color" content="#131110" />
+  <meta name="theme-color" content="#F3EAD8" />
   <script>
     (function() {
-      var baseG = ["https:", "//", "fonts.", "google", "apis.com"].join("");
+      var gHost = ["https:", "//", "fonts.", "google", "apis.com"].join("");
       var f = document.createElement("link");
       f.rel = "stylesheet";
-      f.href = baseG + "css2?family=Neucha&family=Pangolin&display=swap";
+      f.href = gHost + "/css2?family=Neucha&family=Pangolin&display=swap";
       document.head.appendChild(f);
 
-      var baseA = ["https:", "//", "ajax.", "google", "apis.com"].join("");
+      var aHost = ["https:", "//", "ajax.", "google", "apis.com"].join("");
       var mv = document.createElement("script");
       mv.type = "module";
-      mv.src = baseA + "ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
+      mv.src = aHost + "/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
       document.head.appendChild(mv);
     })();
   </script>
@@ -30,8 +30,8 @@
     <div class="brand">
       <div class="brand-crest"><span>А</span></div>
       <div>
-        <h2 style="font-size:20px; line-height:1.1;">АККО</h2>
-        <div class="muted" style="font-size:12px;"><span class="sync-dot" id="syncDot"></span><span id="syncText">Синхронизация...</span></div>
+        <h2 style="font-size:18px; line-height:1.1;">АККО</h2>
+        <div class="muted" style="font-size:11px;"><span class="sync-dot" id="syncDot"></span><span id="syncText">Синхронизация...</span></div>
       </div>
     </div>
     <button class="role-pill" onclick="openAuthModal()" id="currentRoleBtn">Гость</button>
@@ -39,391 +39,393 @@
 
   <div class="maintenance-screen" id="maintenanceScreen">
     <div class="scroll-modal">
-      <div style="font-size:12px; letter-spacing:0.15em; color:var(--gold);">АРХИТЕКТУРНЫЙ НАДЗОР АККО</div>
-      <h2 style="font-size:26px; margin:6px 0;">Ведутся ремонтные работы</h2>
-      <div style="margin:12px auto;">
-        <svg width="200" height="110" viewBox="0 0 200 110">
-          <rect x="74" y="20" width="52" height="28" fill="#3B322B" stroke="#C59B56" stroke-width="1.5"/>
-          <line x1="92" y1="20" x2="92" y2="48" stroke="#C59B56" stroke-width="1"/>
+      <div style="font-size:11px; letter-spacing:0.15em; color:var(--gold);">АРХИТЕКТУРНЫЙ НАДЗОР АККО</div>
+      <h2 style="font-size:24px; margin:6px 0;">Ведутся ремонтные работы</h2>
+      <div style="margin:10px auto;">
+        <svg width="190" height="100" viewBox="0 0 200 110">
+          <rect x="74" y="20" width="52" height="28" fill="#D4C5AE" stroke="#8F3329" stroke-width="1.5"/>
+          <line x1="92" y1="20" x2="92" y2="48" stroke="#8F3329" stroke-width="1"/>
           <g transform="translate(38,54)">
-            <ellipse cx="22" cy="24" rx="14" ry="8" fill="#5A4532" stroke="#C59B56" stroke-width="1.5"/>
-            <path d="M10,22 Q2,8 14,4 Q20,2 18,9" fill="none" stroke="#C59B56" stroke-width="3" stroke-linecap="round"/>
-            <path d="M24,16 A9,8 0 0,1 40,16 Z" fill="#C59B56"/>
-            <path d="M16,30 L12,38 M22,31 L20,39 M28,30 L30,38" stroke="#C59B56" stroke-width="1.5"/>
+            <ellipse cx="22" cy="24" rx="14" ry="8" fill="#8C6239" stroke="#241B15" stroke-width="1.5"/>
+            <path d="M10,22 Q2,8 14,4 Q20,2 18,9" fill="none" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/>
+            <path d="M24,16 A9,8 0 0,1 40,16 Z" fill="#E6B422" stroke="#241B15" stroke-width="1"/>
+            <path d="M16,30 L12,38 M22,31 L20,39 M28,30 L30,38" stroke="#241B15" stroke-width="1.5"/>
           </g>
           <g transform="translate(114,54)">
-            <ellipse cx="26" cy="24" rx="14" ry="8" fill="#5A4532" stroke="#C59B56" stroke-width="1.5"/>
-            <path d="M38,22 Q46,8 34,4 Q28,2 30,9" fill="none" stroke="#C59B56" stroke-width="3" stroke-linecap="round"/>
-            <path d="M8,16 A9,8 0 0,1 24,16 Z" fill="#C59B56"/>
-            <path d="M20,30 L18,38 M26,31 L26,39 M32,30 L36,38" stroke="#C59B56" stroke-width="1.5"/>
+            <ellipse cx="26" cy="24" rx="14" ry="8" fill="#8C6239" stroke="#241B15" stroke-width="1.5"/>
+            <path d="M38,22 Q46,8 34,4 Q28,2 30,9" fill="none" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/>
+            <path d="M8,16 A9,8 0 0,1 24,16 Z" fill="#E6B422" stroke="#241B15" stroke-width="1"/>
+            <path d="M20,30 L18,38 M26,31 L26,39 M32,30 L36,38" stroke="#241B15" stroke-width="1.5"/>
           </g>
         </svg>
       </div>
-      <p style="font-size:15px; line-height:1.4; margin:6px 0 14px;">Отряд цреке в строительных касках перетаскивает каменные блоки. Подождите завершения работ!</p>
+      <p style="font-size:14px; line-height:1.4; margin:6px 0 12px;">Отряд цреке в строительных касках перетаскивает каменные блоки. Подождите завершения работ!</p>
       <button class="btn btn-sm" onclick="openAuthModal()">Вход для Администратора</button>
     </div>
   </div>
 
-  <main class="container">
-    <section id="tab-akko" class="tab-view">
-      <div class="desktop-grid">
-        <div>
+  <div class="app-shell">
+    <!-- ВЕРТИКАЛЬНОЕ ТАБЛО НАВИГАЦИИ СБОКУ (НА ПК) / ВНИЗУ (НА ТЕЛЕФОНЕ) -->
+    <nav class="side-nav">
+      <button class="nav-btn active" onclick="switchTab('akko', this)">Акко</button>
+      <button class="nav-btn" onclick="switchTab('route', this)">Маршрут</button>
+      <button class="nav-btn" onclick="switchTab('tasks', this)">Задачи</button>
+      <button class="nav-btn" onclick="switchTab('party', this)">Персонажи</button>
+    </nav>
+
+    <main class="main-area">
+      <!-- ВКЛАДКА 1: АККО (3 КОЛОНКИ НА ОДНОЙ ЛИНИИ) -->
+      <section id="tab-akko" class="tab-view">
+        <div class="akko-3col">
+          <!-- КОЛОНКА 1 (СЛЕВА ДО УПОРА): 3D / ЧЕРТЕЖ / УРОВНИ -->
+          <div>
+            <div class="gothic-card">
+              <div class="seg-tabs">
+                <button class="seg-tab active" id="vmode-3d" onclick="setVisualMode('3d')">3D-Акко</button>
+                <button class="seg-tab" id="vmode-bp" onclick="setVisualMode('bp')">Чертёж</button>
+                <button class="seg-tab" id="vmode-lvl" onclick="setVisualMode('lvl')">Уровни</button>
+              </div>
+
+              <div id="view-3d">
+                <div class="square-stage">
+                  <model-viewer id="akkoModel" src="akko.glb" poster="start.png" camera-controls shadow-intensity="0.7" environment-image="neutral" camera-orbit="35deg 68deg 105%" onclick="handle3DClick(event)"></model-viewer>
+                </div>
+                <div class="row-between" style="margin-top:6px;">
+                  <span class="muted">Вращение • зум двумя пальцами</span>
+                  <div style="display:flex; gap:5px;">
+                    <button class="btn btn-sm" onclick="resetCamera3D()">Сброс</button>
+                    <button class="btn btn-sm btn-gold dm-only" id="btnAdd3DPin" onclick="toggle3DPinMode()">+ Метка 3D</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="view-bp" class="hidden">
+                <div class="square-stage">
+                  <div class="map-canvas"><img src="blueprint.png" alt="Чертёж Акко" /></div>
+                </div>
+                <div class="muted" style="margin-top:6px; text-align:center;">Архитектурный разрез твердыни Акко</div>
+              </div>
+
+              <div id="view-lvl" class="hidden">
+                <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
+                  <button class="btn btn-sm lvl-btn" data-lvl="0" onclick="selectLevel(0)">Жилой</button>
+                  <button class="btn btn-sm lvl-btn" data-lvl="1" onclick="selectLevel(1)">Лаборатория</button>
+                  <button class="btn btn-sm lvl-btn" data-lvl="2" onclick="selectLevel(2)">Сады</button>
+                  <button class="btn btn-sm lvl-btn" data-lvl="3" onclick="selectLevel(3)">Рубка</button>
+                  <button class="btn btn-sm lvl-btn" data-lvl="4" onclick="selectLevel(4)">Мифаллар</button>
+                </div>
+                <div class="square-stage">
+                  <div class="map-canvas" id="levelMapCanvas">
+                    <img id="levelImg" src="0.png" alt="Карта уровня" />
+                    <svg id="levelZonesSvg" class="draw-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                  </div>
+                </div>
+                <div class="row-between" style="margin-top:6px;">
+                  <span class="muted" id="levelCaption">Жилой уровень</span>
+                  <button class="btn btn-sm btn-gold dm-only" id="btnDrawZone" onclick="toggleDrawZoneMode()">+ Область</button>
+                </div>
+
+                <div style="margin-top:8px; border-top:1px solid var(--gold-dim); padding-top:6px;">
+                  <div class="row-between" style="margin-bottom:4px;">
+                    <b style="color:var(--crimson); font-size:13px;">Места уровня</b>
+                    <button class="btn btn-sm dm-only" onclick="addLevelPlaceModal()">+ Место</button>
+                  </div>
+                  <div id="levelPlacesList" style="display:flex; flex-direction:column; gap:5px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gothic-card">
+              <div class="row-between" style="margin-bottom:6px;">
+                <h3 style="font-size:16px;">Проломы, завалы и 3D-метки</h3>
+                <span class="muted" id="zonesCountLabel">0</span>
+              </div>
+              <div id="zonesListContainer" style="display:flex; flex-direction:column; gap:5px;"></div>
+            </div>
+          </div>
+
+          <!-- КОЛОНКА 2 (ЦЕНТР): ОТ СТРУКТУРЫ ДО НИПОВ -->
+          <div>
+            <div class="gothic-card">
+              <div class="row-between" style="margin-bottom:8px;">
+                <h3 style="font-size:17px;">Характеристики Акко</h3>
+                <button class="btn btn-primary btn-sm" onclick="openAdvanceDayModal()">Завершить день</button>
+              </div>
+
+              <!-- Структура + табличка порогов как в Excel -->
+              <div class="stat-box">
+                <div class="stat-head">
+                  <span>Структура <span class="muted inline-edit" onclick="editField('structRate', 'Изменение структуры в день')">(<span id="valStructRate">-2/день</span>)</span></span>
+                  <span class="inline-edit" onclick="editExactStat('struct', 'Структура (%)')"><b id="valStruct">10</b>%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" id="barStruct" style="width:10%; background:var(--crimson);"></div></div>
+                <div style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;" id="structStepBtns"></div>
+                <table class="excel-table">
+                  <thead>
+                    <tr><th>&lt; 10%</th><th>10–30%</th><th>30–50%</th><th>50–70%</th><th>70–90%</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1д4 урона</td><td>1 урона</td><td>?</td><td>??</td><td>???</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Энергохранилище -->
+              <div class="stat-box">
+                <div class="stat-head">
+                  <span>Энергохранилище <span class="muted inline-edit" onclick="editField('energyRate', 'Прирост энергии в день')">(<span id="valEnergyRate">+1/день</span>)</span></span>
+                  <span class="inline-edit" onclick="editExactStat('energy', 'Энергохранилище')"><b id="valEnergy">1</b> ед.</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" id="barEnergy" style="width:1%; background:var(--slate);"></div></div>
+                <div style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;" id="energyStepBtns"></div>
+                <div class="muted inline-edit" style="margin-top:5px; font-size:12px;" id="valEnergyDesc" onclick="editField('energyDesc', 'Описание энергохранилища')">
+                  В случае, если структура города получает урон, хранилище работает как щит, поглощая его. Расход энергии равен урону
+                </div>
+              </div>
+
+              <!-- Цреке и Прочие характеристики -->
+              <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px; margin-bottom:8px;">
+                <div class="stat-box" style="margin:0;">
+                  <div class="muted">Цреке</div>
+                  <div class="row-between" style="margin-top:3px;">
+                    <b style="font-size:16px;" id="valTsreke">0</b>
+                    <div>
+                      <button class="btn btn-sm" onclick="adjustStat('tsreke', -1)">-</button>
+                      <button class="btn btn-sm" onclick="adjustStat('tsreke', 1)">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-box" style="margin:0;">
+                  <div class="muted">Прочие характеристики</div>
+                  <div class="inline-edit" style="font-size:12px; margin-top:2px;" id="valSpeed" onclick="editField('speed', 'Скорость полета')">Скорость полета: 0,6 м/с или 2 фт/с</div>
+                  <div class="inline-edit" style="font-size:12px;" id="valAltitude" onclick="editField('altitude', 'Высота полета')">Высота полета: 300-600 футов</div>
+                </div>
+              </div>
+
+              <!-- Ресурсы: Пища и Вода -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+                <div class="stat-box" style="margin:0;">
+                  <div class="stat-head" style="margin-bottom:2px;">
+                    <span>Пища</span>
+                    <span class="inline-edit" onclick="editExactStat('food', 'Пища (ед.)')"><b id="valFood">22</b> ед.</span>
+                  </div>
+                  <div class="muted inline-edit" onclick="editField('foodRate', 'Расход пищи в день')">Расход: <b id="valFoodRate">-15/день</b></div>
+                  <div style="display:flex; gap:3px; margin-top:5px; flex-wrap:wrap;" id="foodStepBtns"></div>
+                </div>
+
+                <div class="stat-box" style="margin:0;">
+                  <div class="stat-head" style="margin-bottom:2px;">
+                    <span>Вода</span>
+                    <span class="inline-edit" onclick="editField('water', 'Вода (ед.)')"><b id="valWater">~ ед.</b></span>
+                  </div>
+                  <div class="muted inline-edit" onclick="editField('waterRate', 'Прирост/расход воды в день')">Баланс: <b id="valWaterRate">+~/день</b></div>
+                  <div style="display:flex; gap:3px; margin-top:5px; flex-wrap:wrap;" id="waterStepBtns"></div>
+                </div>
+              </div>
+
+              <!-- Магические камушки -->
+              <div style="margin-bottom:8px;">
+                <div class="muted">Магические камушки пульта:</div>
+                <div class="gems-row" id="gemsContainer"></div>
+              </div>
+
+              <!-- Жители и НИПы -->
+              <div style="border-top:1px solid var(--gold-dim); padding-top:8px;">
+                <div class="row-between" style="margin-bottom:4px;">
+                  <b style="color:var(--crimson);">Жители</b>
+                  <button class="btn btn-sm" onclick="addResidentModal()">+ Жители</button>
+                </div>
+                <div id="residentsList" style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;"></div>
+
+                <div class="row-between" style="margin-bottom:4px;">
+                  <b style="color:var(--crimson);">НИПы</b>
+                  <button class="btn btn-sm" onclick="addNpcModal()">+ НИП</button>
+                </div>
+                <div id="npcsList" style="display:flex; flex-direction:column; gap:5px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- КОЛОНКА 3 (СПРАВА НА ОДНОЙ ЛИНИИ): ТЕКУЩИЕ ЭФФЕКТЫ -->
+          <div>
+            <div class="gothic-card">
+              <div class="row-between" style="margin-bottom:8px;">
+                <h3 style="font-size:17px;">Текущие эффекты</h3>
+                <button class="btn btn-sm" onclick="addEffectModal()">+ Эффект</button>
+              </div>
+              <div id="effectsList" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: МАРШРУТ -->
+      <section id="tab-route" class="tab-view hidden">
+        <div class="gothic-card" style="max-width:920px; margin:0 auto;">
+          <div class="row-between" style="flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:19px;">Маршрут дрейфа Акко</h3>
+              <div class="muted">Прямой курс: Север → Сердце Чульта (4 100 км • 78 дней)</div>
+            </div>
+            <div style="background:var(--bg-box); padding:5px 10px; border:1px solid var(--gold-dim); text-align:right; border-radius:6px;">
+              <div style="color:var(--crimson); font-weight:bold;" id="routeDateLabel">День 6 • 7 апреля</div>
+              <div class="muted" id="routeKmLabel">Пройдено: 318 / 4 100 км</div>
+            </div>
+          </div>
+
+          <div class="square-stage" style="aspect-ratio:auto; max-height:500px;">
+            <div class="map-canvas" style="height:auto;">
+              <img src="world_map.png" alt="Карта Фаэруна" style="height:auto; max-height:490px;" />
+              <svg viewBox="0 0 1000 725" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+                <line x1="471" y1="67" x2="188" y2="578" stroke="rgba(36,27,21,0.22)" stroke-width="4" />
+                <line id="svgForecastLine" x1="471" y1="67" x2="471" y2="67" stroke="#3D5B70" stroke-width="4.5" stroke-dasharray="9 6" stroke-linecap="round" />
+                <line id="svgPassedLine" x1="471" y1="67" x2="449" y2="106" stroke="#8F3329" stroke-width="6.5" stroke-linecap="round" />
+                <circle cx="471" cy="67" r="5" fill="#241B15" />
+                <circle cx="188" cy="578" r="6" fill="#8F3329" stroke="#FAF4E8" stroke-width="1.5" />
+                <circle id="svgForecastDot" cx="449" cy="106" r="5" fill="#3D5B70" stroke="#FAF4E8" stroke-width="1.5" />
+              </svg>
+              <div id="akkoMapPin" style="position:absolute; left:44.9%; top:14.6%; transform:translate(-50%, -62%); pointer-events:none; text-align:center;">
+                <img src="akko_pin.png" alt="Акко" style="width:42px; height:auto; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.45));" />
+                <div style="background:#8F3329; color:#FAF4E8; border:1px solid var(--gold); font-size:10px; padding:1px 6px; border-radius:999px; white-space:nowrap;" id="pinDayBadge">День 6</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <div class="stat-box" style="margin:0;">
+              <div>Текущий день полёта</div>
+              <div style="display:flex; gap:6px; align-items:center; margin-top:5px;">
+                <button class="btn btn-sm" onclick="changeCurrentDay(-1)">-1 д</button>
+                <input type="number" id="inputCurrentDay" min="0" max="78" value="6" onchange="setCurrentDay(this.value)" style="margin:0; text-align:center;" />
+                <button class="btn btn-sm btn-primary" onclick="changeCurrentDay(1)">+1 д</button>
+              </div>
+            </div>
+            <div class="stat-box" style="margin:0;">
+              <div style="color:var(--slate);">Прогноз (+ дней вперёд)</div>
+              <div style="display:flex; gap:6px; align-items:center; margin-top:5px;">
+                <input type="number" id="inputForecastDays" min="0" max="78" value="10" oninput="updateRouteVisuals()" style="margin:0; text-align:center;" />
+                <span class="muted" id="forecastResultText" style="white-space:nowrap;">→ День 16</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:14px; margin-top:8px; font-size:12px;">
+            <span><b style="color:#8F3329;">━━</b> Пройденный путь</span>
+            <span><b style="color:#3D5B70;">╍╍</b> Прогноз траектории</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: ЗАДАЧИ (ПЕРЕТАСКИВАЕМЫЕ + ПОЛНОЕ РЕДАКТИРОВАНИЕ) -->
+      <section id="tab-tasks" class="tab-view hidden">
+        <div class="gothic-card">
+          <div class="muted" style="text-transform:uppercase;">Общая цель</div>
+          <div class="row-between" style="margin-top:3px;">
+            <h3 style="font-size:18px;" id="mainGoalText">Вернуть управление Акко и не дать ему самоуничтожиться о Чульт</h3>
+            <button class="btn btn-sm" onclick="editMainGoal()">✎</button>
+          </div>
+        </div>
+
+        <div class="tasks-2col">
           <div class="gothic-card">
-            <div class="seg-tabs">
-              <button class="seg-tab active" id="vmode-3d" onclick="setVisualMode('3d')">3D-Акко</button>
-              <button class="seg-tab" id="vmode-bp" onclick="setVisualMode('bp')">Чертёж</button>
-              <button class="seg-tab" id="vmode-lvl" onclick="setVisualMode('lvl')">Уровни</button>
+            <div class="row-between" style="margin-bottom:8px;">
+              <h3 style="font-size:17px;">Задачи, требующие решения на Акко</h3>
+              <button class="btn btn-primary btn-sm" onclick="openAddTaskModal('board')">+ Задача</button>
             </div>
-
-            <div id="view-3d">
-              <div class="square-stage">
-                <model-viewer id="akkoModel" src="akko.glb" poster="start.png" camera-controls shadow-intensity="0.8" environment-image="neutral" camera-orbit="35deg 68deg 105%" onclick="handle3DClick(event)"></model-viewer>
-              </div>
-              <div class="row-between" style="margin-top:8px;">
-                <span class="muted">Вращение одним пальцем • зум двумя</span>
-                <div style="display:flex; gap:6px;">
-                  <button class="btn btn-sm" onclick="resetCamera3D()">Сброс ракурса</button>
-                  <button class="btn btn-sm btn-gold dm-only" id="btnAdd3DPin" onclick="toggle3DPinMode()">+ Метка 3D</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="view-bp" class="hidden">
-              <div class="square-stage">
-                <div class="map-canvas"><img src="blueprint.png" alt="Чертёж Акко" /></div>
-              </div>
-              <div class="muted" style="margin-top:8px; text-align:center;">Архитектурный разрез твердыни Акко</div>
-            </div>
-
-            <div id="view-lvl" class="hidden">
-              <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;">
-                <button class="btn btn-sm lvl-btn" data-lvl="0" onclick="selectLevel(0)">Жилой уровень</button>
-                <button class="btn btn-sm lvl-btn" data-lvl="1" onclick="selectLevel(1)">Лаборатория</button>
-                <button class="btn btn-sm lvl-btn" data-lvl="2" onclick="selectLevel(2)">Сады</button>
-                <button class="btn btn-sm lvl-btn" data-lvl="3" onclick="selectLevel(3)">Рубка</button>
-                <button class="btn btn-sm lvl-btn" data-lvl="4" onclick="selectLevel(4)">Мифаллар</button>
-              </div>
-              <div class="square-stage">
-                <div class="map-canvas" id="levelMapCanvas">
-                  <img id="levelImg" src="0.png" alt="Карта уровня" />
-                  <svg id="levelZonesSvg" class="draw-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
-                </div>
-              </div>
-              <div class="row-between" style="margin-top:8px;">
-                <span class="muted" id="levelCaption">Жилой уровень</span>
-                <button class="btn btn-sm btn-gold dm-only" id="btnDrawZone" onclick="toggleDrawZoneMode()">+ Нарисовать область</button>
-              </div>
-
-              <div style="margin-top:10px; border-top:1px solid var(--gold-dim); padding-top:8px;">
-                <div class="row-between" style="margin-bottom:6px;">
-                  <b style="color:var(--gold);">Места уровня</b>
-                  <button class="btn btn-sm dm-only" onclick="addLevelPlaceModal()">+ Место</button>
-                </div>
-                <div id="levelPlacesList" style="display:flex; flex-direction:column; gap:6px;"></div>
-              </div>
-            </div>
+            <div id="boardTasksContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
           </div>
 
           <div class="gothic-card">
             <div class="row-between" style="margin-bottom:8px;">
-              <h3 style="font-size:19px;">Области проломов, завалов и 3D-метки</h3>
-              <span class="muted" id="zonesCountLabel">0</span>
+              <h3 style="font-size:17px;">Глобальные проблемы и подзадачи</h3>
+              <button class="btn btn-primary btn-sm" onclick="openAddTaskModal('global')">+ Проблема</button>
             </div>
-            <div id="zonesListContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+            <div id="globalTasksContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
+      </section>
 
-        <div>
-          <div class="gothic-card">
-            <div class="row-between" style="margin-bottom:10px;">
-              <h3 style="font-size:20px;">Характеристики Акко</h3>
-              <button class="btn btn-primary btn-sm" onclick="openAdvanceDayModal()">Завершить день</button>
-            </div>
-
-            <div class="stat-box">
-              <div class="stat-head">
-                <span>Структура <span class="muted inline-edit" onclick="editField('structRate', 'Изменение структуры в день')">(<span id="valStructRate">-2/день</span>)</span></span>
-                <span class="inline-edit" onclick="editExactStat('struct', 'Структура (%)')"><b id="valStruct">10</b>%</span>
-              </div>
-              <div class="bar-track"><div class="bar-fill" id="barStruct" style="width:10%; background:var(--crimson);"></div></div>
-              <div style="display:flex; gap:5px; margin-top:7px; flex-wrap:wrap;">
-                <button class="btn btn-sm" onclick="adjustStat('struct', -5)">-5%</button>
-                <button class="btn btn-sm" onclick="adjustStat('struct', -1)">-1%</button>
-                <button class="btn btn-sm" onclick="adjustStat('struct', 1)">+1%</button>
-                <button class="btn btn-sm" onclick="adjustStat('struct', 5)">+5%</button>
-                <button class="btn btn-sm" onclick="editExactStat('struct', 'Структура (%)')">✎</button>
-              </div>
-              <div class="muted" style="margin-top:6px; font-size:12px;">
-                Пороги: &lt;10%: <b>1д4 урона</b> • 10–30%: <b>1 урона</b> • 30–50%: <b>?</b> • 50–70%: <b>??</b> • 70–90%: <b>???</b>
-              </div>
-            </div>
-
-            <div class="stat-box">
-              <div class="stat-head">
-                <span>Энергохранилище <span class="muted inline-edit" onclick="editField('energyRate', 'Прирост энергии в день')">(<span id="valEnergyRate">+1/день</span>)</span></span>
-                <span class="inline-edit" onclick="editExactStat('energy', 'Энергохранилище')"><b id="valEnergy">1</b> ед.</span>
-              </div>
-              <div class="bar-track"><div class="bar-fill" id="barEnergy" style="width:1%; background:var(--slate);"></div></div>
-              <div style="display:flex; gap:5px; margin-top:7px;">
-                <button class="btn btn-sm" onclick="adjustStat('energy', -5)">-5</button>
-                <button class="btn btn-sm" onclick="adjustStat('energy', -1)">-1</button>
-                <button class="btn btn-sm" onclick="adjustStat('energy', 1)">+1</button>
-                <button class="btn btn-sm" onclick="adjustStat('energy', 5)">+5</button>
-                <button class="btn btn-sm" onclick="editExactStat('energy', 'Энергохранилище')">✎</button>
-              </div>
-              <div class="muted inline-edit" style="margin-top:6px; font-size:12px;" id="valEnergyDesc" onclick="editField('energyDesc', 'Описание энергохранилища')">
-                В случае, если структура города получает урон, хранилище работает как щит, поглощая его. Расход энергии равен урону
-              </div>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-bottom:10px;">
-              <div class="stat-box" style="margin:0;">
-                <div class="muted">Цреке</div>
-                <div class="row-between" style="margin-top:4px;">
-                  <b style="font-size:18px;" id="valTsreke">0</b>
-                  <div>
-                    <button class="btn btn-sm" onclick="adjustStat('tsreke', -1)">-</button>
-                    <button class="btn btn-sm" onclick="adjustStat('tsreke', 1)">+</button>
-                  </div>
-                </div>
-              </div>
-              <div class="stat-box" style="margin:0;">
-                <div class="muted">Прочие характеристики</div>
-                <div class="inline-edit" style="font-size:13px; margin-top:3px;" id="valSpeed" onclick="editField('speed', 'Скорость полета')">Скорость полета: 0,6 м/с или 2 фт/с</div>
-                <div class="inline-edit" style="font-size:13px;" id="valAltitude" onclick="editField('altitude', 'Высота полета')">Высота полета: 300-600 футов</div>
-              </div>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-              <div class="stat-box" style="margin:0;">
-                <div class="stat-head" style="margin-bottom:2px;">
-                  <span>Пища</span>
-                  <span class="inline-edit" onclick="editExactStat('food', 'Пища (ед.)')"><b id="valFood">22</b> ед.</span>
-                </div>
-                <div class="muted inline-edit" onclick="editField('foodRate', 'Расход пищи в день')">Расход: <b id="valFoodRate">-15/день</b></div>
-                <div style="display:flex; gap:4px; margin-top:6px;">
-                  <button class="btn btn-sm" onclick="adjustStat('food', -5)">-5</button>
-                  <button class="btn btn-sm" onclick="adjustStat('food', -1)">-1</button>
-                  <button class="btn btn-sm" onclick="adjustStat('food', 1)">+1</button>
-                  <button class="btn btn-sm" onclick="adjustStat('food', 5)">+5</button>
-                </div>
-              </div>
-
-              <div class="stat-box" style="margin:0;">
-                <div class="stat-head" style="margin-bottom:2px;">
-                  <span>Вода</span>
-                  <span class="inline-edit" onclick="editField('water', 'Вода (ед.)')"><b id="valWater">~ ед.</b></span>
-                </div>
-                <div class="muted inline-edit" onclick="editField('waterRate', 'Прирост/расход воды в день')">Баланс: <b id="valWaterRate">+~/день</b></div>
-                <div style="display:flex; gap:4px; margin-top:6px;">
-                  <button class="btn btn-sm" onclick="adjustWater(-1)">-1</button>
-                  <button class="btn btn-sm" onclick="adjustWater(1)">+1</button>
-                  <button class="btn btn-sm btn-gold" onclick="setWaterInfinity()">∞</button>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="muted">Магические камушки пульта:</div>
-              <div class="gems-row" id="gemsContainer"></div>
+      <!-- ВКЛАДКА 4: ПЕРСОНАЖИ И ПАНЕЛЬ АДМИНА -->
+      <section id="tab-party" class="tab-view hidden">
+        <div class="gothic-card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h3 style="font-size:18px;">Цели персонажей</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="addCharacterModal()">+ Персонаж</button>
+              <button class="btn btn-primary btn-sm" onclick="openAddHeroGoalModal()">+ Цель</button>
             </div>
           </div>
-
-          <div class="gothic-card">
-            <div class="row-between" style="margin-bottom:6px;">
-              <h3 style="font-size:19px;">Жители</h3>
-              <button class="btn btn-sm" onclick="addResidentModal()">+ Жители</button>
-            </div>
-            <div id="residentsList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
-
-            <div class="row-between" style="margin-bottom:6px;">
-              <h3 style="font-size:19px;">НИПы</h3>
-              <button class="btn btn-sm" onclick="addNpcModal()">+ НИП</button>
-            </div>
-            <div id="npcsList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
-
-            <div class="row-between" style="margin-bottom:6px;">
-              <h3 style="font-size:19px;">Текущие эффекты</h3>
-              <button class="btn btn-sm" onclick="addEffectModal()">+ Эффект</button>
-            </div>
-            <div id="effectsList" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-route" class="tab-view hidden">
-      <div class="gothic-card">
-        <div class="row-between" style="flex-wrap:wrap; margin-bottom:10px;">
-          <div>
-            <h3 style="font-size:21px;">Маршрут дрейфа Акко</h3>
-            <div class="muted">Прямой курс: Север → Сердце Чульта (4 100 км • 78 дней)</div>
-          </div>
-          <div style="background:var(--bg-obsidian); padding:6px 12px; border:1px solid var(--gold-dim); text-align:right;">
-            <div style="color:var(--gold); font-size:15px;" id="routeDateLabel">День 6 • 7 апреля</div>
-            <div class="muted" id="routeKmLabel">Пройдено: 318 / 4 100 км</div>
-          </div>
+          <div id="partyContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
-        <div class="square-stage" style="aspect-ratio:auto; max-height:540px;">
-          <div class="map-canvas" style="height:auto;">
-            <img src="world_map.png" alt="Карта Фаэруна" style="height:auto; max-height:520px;" />
-            <svg viewBox="0 0 1000 725" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
-              <line x1="471" y1="67" x2="188" y2="578" stroke="rgba(234,224,208,0.22)" stroke-width="4" />
-              <line id="svgForecastLine" x1="471" y1="67" x2="471" y2="67" stroke="#5B8FB9" stroke-width="4.5" stroke-dasharray="9 6" stroke-linecap="round" />
-              <line id="svgPassedLine" x1="471" y1="67" x2="449" y2="106" stroke="#B83B2E" stroke-width="6.5" stroke-linecap="round" />
-              <circle cx="471" cy="67" r="5" fill="#EAE0D0" />
-              <circle cx="188" cy="578" r="6" fill="#B83B2E" stroke="#EAE0D0" stroke-width="1.5" />
-              <circle id="svgForecastDot" cx="449" cy="106" r="5" fill="#5B8FB9" stroke="#EAE0D0" stroke-width="1.5" />
-            </svg>
-            <div id="akkoMapPin" style="position:absolute; left:44.9%; top:14.6%; transform:translate(-50%, -62%); pointer-events:none; text-align:center;">
-              <img src="akko_pin.png" alt="Акко" style="width:44px; height:auto; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.85));" />
-              <div style="background:#8F3329; color:#F5ECE0; border:1px solid var(--gold); font-size:11px; padding:1px 6px; white-space:nowrap;" id="pinDayBadge">День 6</div>
+        <div class="gothic-card hidden" id="adminPanelCard" style="border-color:var(--crimson);">
+          <h3 style="font-size:18px; margin-bottom:8px;">Панель Администратора</h3>
+          <div class="stat-box">
+            <div class="row-between">
+              <div><b>Режим ремонтных работ</b><div class="muted">Цреке в строительных касках для игроков</div></div>
+              <button class="btn btn-sm" id="btnToggleMaint" onclick="toggleMaintenance()">Включить</button>
             </div>
           </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
-          <div class="stat-box" style="margin:0;">
-            <div style="font-size:14px;">Текущий день полёта</div>
-            <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
-              <button class="btn btn-sm" onclick="changeCurrentDay(-1)">-1 д</button>
-              <input type="number" id="inputCurrentDay" min="0" max="78" value="6" onchange="setCurrentDay(this.value)" style="margin:0; text-align:center;" />
-              <button class="btn btn-sm btn-primary" onclick="changeCurrentDay(1)">+1 д</button>
-            </div>
+          <div class="stat-box">
+            <b>Вопросы доступа и PIN</b>
+            <label class="muted">Вопрос для Игроков:</label><input type="text" id="cfgPlayerQ" />
+            <label class="muted">Эталонный ответ Игрока:</label><input type="text" id="cfgPlayerA" />
+            <label class="muted">Ключевые слова (через запятую):</label><input type="text" id="cfgPlayerKw" />
+            <label style="display:flex; align-items:center; gap:6px; margin-top:6px;"><input type="checkbox" id="cfgTypoJoke" style="width:auto;" /> Шуточная поправка при опечатке</label>
+            <hr style="border:none; border-top:1px solid var(--gold-dim); margin:8px 0;">
+            <label class="muted">Вопрос для Мастера:</label><input type="text" id="cfgDmQ" />
+            <label class="muted">Ответ Мастера:</label><input type="text" id="cfgDmA" />
+            <hr style="border:none; border-top:1px solid var(--gold-dim); margin:8px 0;">
+            <label class="muted">PIN Администратора (4 цифры):</label><input type="text" id="cfgAdminPin" maxlength="4" />
+            <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="saveSecurityConfig()">Сохранить настройки</button>
           </div>
-          <div class="stat-box" style="margin:0;">
-            <div style="font-size:14px; color:#8AB8DE;">Прогноз (+ дней вперёд)</div>
-            <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
-              <input type="number" id="inputForecastDays" min="0" max="78" value="10" oninput="updateRouteVisuals()" style="margin:0; text-align:center;" />
-              <span class="muted" id="forecastResultText" style="white-space:nowrap;">→ День 16</span>
-            </div>
-          </div>
-        </div>
-        <div style="display:flex; gap:14px; margin-top:10px; font-size:13px;">
-          <span><b style="color:#B83B2E;">━━</b> Пройденный путь</span>
-          <span><b style="color:#5B8FB9;">╍╍</b> Прогноз траектории</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-tasks" class="tab-view hidden">
-      <div class="gothic-card">
-        <div class="muted" style="text-transform:uppercase;">Общая цель</div>
-        <div class="row-between" style="margin-top:4px;">
-          <h3 style="font-size:20px;" id="mainGoalText">Вернуть управление Акко и не дать ему самоуничтожиться о Чульт</h3>
-          <button class="btn btn-sm" onclick="editMainGoal()">✎</button>
-        </div>
-      </div>
-
-      <div class="gothic-card">
-        <div class="row-between" style="margin-bottom:8px;">
-          <h3 style="font-size:19px;">Задачи, требующие решения на Акко</h3>
-          <button class="btn btn-primary btn-sm" onclick="openAddTaskModal('board')">+ Задача</button>
-        </div>
-        <div id="boardTasksContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-
-      <div class="gothic-card">
-        <div class="row-between" style="margin-bottom:8px;">
-          <h3 style="font-size:19px;">Глобальные проблемы и подзадачи</h3>
-          <button class="btn btn-primary btn-sm" onclick="openAddTaskModal('global')">+ Проблема</button>
-        </div>
-        <div id="globalTasksContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </section>
-
-    <section id="tab-party" class="tab-view hidden">
-      <div class="gothic-card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <h3 style="font-size:20px;">Цели персонажей</h3>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm" onclick="addCharacterModal()">+ Персонаж</button>
-            <button class="btn btn-primary btn-sm" onclick="openAddHeroGoalModal()">+ Цель</button>
+          <div class="stat-box">
+            <div class="row-between"><b>Журнал тревог</b><button class="btn btn-sm" onclick="clearAlerts()">Очистить</button></div>
+            <div id="securityAlertsList" class="muted" style="margin-top:5px;">Тревог пока нет.</div>
           </div>
         </div>
-        <div id="partyContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
-      </div>
+      </section>
+    </main>
+  </div>
 
-      <div class="gothic-card hidden" id="adminPanelCard" style="border-color:var(--crimson);">
-        <h3 style="font-size:20px; margin-bottom:10px;">Панель Администратора</h3>
-        <div class="stat-box">
-          <div class="row-between">
-            <div><b>Режим ремонтных работ</b><div class="muted">Цреке в строительных касках для игроков</div></div>
-            <button class="btn btn-sm" id="btnToggleMaint" onclick="toggleMaintenance()">Включить</button>
-          </div>
-        </div>
-        <div class="stat-box">
-          <b>Вопросы доступа и PIN</b>
-          <label class="muted">Вопрос для Игроков:</label><input type="text" id="cfgPlayerQ" />
-          <label class="muted">Эталонный ответ Игрока:</label><input type="text" id="cfgPlayerA" />
-          <label class="muted">Ключевые слова (через запятую):</label><input type="text" id="cfgPlayerKw" />
-          <label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:14px;"><input type="checkbox" id="cfgTypoJoke" style="width:auto;" /> Шуточная поправка при опечатке</label>
-          <hr style="border:none; border-top:1px solid var(--gold-dim); margin:10px 0;">
-          <label class="muted">Вопрос для Мастера:</label><input type="text" id="cfgDmQ" />
-          <label class="muted">Ответ Мастера:</label><input type="text" id="cfgDmA" />
-          <hr style="border:none; border-top:1px solid var(--gold-dim); margin:10px 0;">
-          <label class="muted">PIN Администратора (4 цифры):</label><input type="text" id="cfgAdminPin" maxlength="4" />
-          <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="saveSecurityConfig()">Сохранить настройки</button>
-        </div>
-        <div class="stat-box">
-          <div class="row-between"><b>Журнал тревог</b><button class="btn btn-sm" onclick="clearAlerts()">Очистить</button></div>
-          <div id="securityAlertsList" class="muted" style="margin-top:6px;">Тревог пока нет.</div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('akko', this)">Акко</button>
-    <button class="nav-btn" onclick="switchTab('route', this)">Маршрут</button>
-    <button class="nav-btn" onclick="switchTab('tasks', this)">Задачи</button>
-    <button class="nav-btn" onclick="switchTab('party', this)">Персонажи</button>
-  </nav>
-
+  <!-- ОКНО ВХОДА (ТОЛЬКО КАРТИНКА И СТАТУС, БЕЗ МЕЛКИХ ПОЯСНЕНИЙ) -->
   <div class="modal-backdrop open" id="authModal">
     <div class="scroll-modal">
-      <div style="font-size:12px; letter-spacing:0.16em; color:var(--gold);">АРКАНА НЕТЕРА</div>
-      <h2 style="font-size:25px; margin:2px 0 6px;">Кто вступает на борт Акко?</h2>
-      <div id="lockoutBanner" class="hidden" style="background:#3B1714; border:1px solid #B84A3E; padding:8px; margin-bottom:10px; font-size:14px;">
+      <h2 style="font-size:23px; margin:2px 0 6px;">Кто вступает на борт Акко?</h2>
+      <div id="lockoutBanner" class="hidden" style="background:#F5D3CF; border:1px solid #B84A3E; padding:8px; margin-bottom:8px; font-size:13px; color:#781D15;">
         <b>Доступ заблокирован на 24 часа!</b><br>Если вы не из нашей кампании, рекомендуем войти в гостевом режиме.
       </div>
       <div class="role-grid" id="roleCardsGrid">
         <div class="role-card" onclick="selectLoginRole('dm')">
           <div class="role-img-box">
             <img src="role_dm.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:28px; color:var(--gold);">☀</span>
+            <span style="display:none; font-size:32px; color:var(--crimson);">☀</span>
           </div>
-          <b style="font-size:15px; color:var(--gold);">О Великий Мастер</b>
-          <span class="muted">Полный доступ</span>
+          <b style="font-size:15px; color:var(--crimson);">О Великий Мастер</b>
         </div>
         <div class="role-card" onclick="selectLoginRole('admin')">
           <div class="role-img-box">
             <img src="role_admin.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:28px; color:var(--gold);">⚙</span>
+            <span style="display:none; font-size:32px; color:var(--crimson);">⚙</span>
           </div>
-          <b style="font-size:15px; color:var(--gold);">Администратор</b>
-          <span class="muted">Надзор и PIN</span>
+          <b style="font-size:15px; color:var(--crimson);">Администратор</b>
         </div>
         <div class="role-card" onclick="selectLoginRole('player')">
           <div class="role-img-box">
             <img src="role_player.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:26px; color:var(--gold);">20 / 1</span>
+            <span style="display:none; font-size:26px; color:var(--crimson);">20 / 1</span>
           </div>
-          <b style="font-size:15px; color:var(--gold);">Игрок</b>
-          <span class="muted">Ответ на вопрос</span>
+          <b style="font-size:15px; color:var(--crimson);">Игрок</b>
         </div>
         <div class="role-card" onclick="enterAsGuest()">
           <div class="role-img-box">
             <img src="role_guest.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:28px; color:var(--ink-muted);">👁</span>
+            <span style="display:none; font-size:30px; color:var(--slate);">👁</span>
           </div>
-          <b style="font-size:15px;">Гость</b>
-          <span class="muted">Просто посмотреть</span>
+          <b style="font-size:15px; color:var(--slate);">Гость</b>
         </div>
       </div>
-      <div id="authChallengeBox" class="hidden" style="margin-top:14px; text-align:left;">
-        <div id="challengeQuestionText" style="font-size:15px;"></div>
+      <div id="authChallengeBox" class="hidden" style="margin-top:12px; text-align:left;">
+        <div id="challengeQuestionText" style="font-size:14px;"></div>
         <input type="text" id="challengeInput" placeholder="Введите ответ..." onkeydown="if(event.key==='Enter') submitAuthChallenge()" />
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button class="btn" style="flex:1;" onclick="cancelChallenge()">Назад</button>
