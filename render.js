@@ -15,6 +15,7 @@ function renderAll() {
   renderParty();
   renderAdminPanel();
   renderDesignPanel();
+  renderLogsPanel();
 }
 
 function renderStats() {
@@ -62,10 +63,11 @@ function renderStats() {
     '<button class="btn btn-sm" onclick="editStepsModal(\'water\',\'Вода\')">⚙</button>';
 
   const icons = (worldState.appearance && worldState.appearance.icons) || {};
-  document.getElementById('gemsContainer').innerHTML = worldState.gems.map(function(g, i) {
-    const ic = icons['gem_' + g.id];
+  document.getElementById('gemsContainer').innerHTML = (worldState.gems || []).map(function(g, i) {
+    const cKey = g.color || g.id || 'diamond';
+    const ic = icons['gem_' + g.id] || icons['gem_' + cKey];
     const iconHtml = ic ? '<img src="' + ic + '" alt="" />' : (g.active ? '◆' : '◇');
-    return '<div class="gem-chip gem-' + g.id + (g.active ? ' active' : '') + '" onclick="toggleGem(' + i + ')">' + iconHtml + ' ' + g.name + '</div>';
+    return '<div class="gem-chip gem-' + cKey + (g.active ? ' active' : '') + '" onclick="toggleGem(' + i + ')">' + iconHtml + ' ' + g.name + '</div>';
   }).join('');
 
   const edW = canEditWorld();
@@ -179,32 +181,47 @@ function renderParty() {
 function renderAdminPanel() {
   if (currentRole !== 'admin') return;
   document.getElementById('btnToggleMaint').textContent = worldState.maintenance ? "Выключить ремонт" : "Включить ремонт";
-  const sc = (worldState.appearance && worldState.appearance.bgScale) || 500;
-  document.getElementById('bgScaleRange').value = sc;
-  document.getElementById('bgScaleLabel').textContent = sc + " px";
+  const pw = worldState.partyWidth || 760;
+  document.getElementById('partyWidthRange').value = pw;
+  document.getElementById('partyWidthLabel').textContent = pw + " px";
   document.getElementById('cfgAdminPin').value = worldState.security.adminPin || "1404";
 
   document.getElementById('adminPlayerQList').innerHTML = (worldState.security.playerQuestions || []).map(function(q, i) {
     return '<div class="row-between" style="background:var(--bg-card); padding:5px 8px; border:1px solid var(--gold-dim); border-radius:6px;">' +
       '<div><b>' + q.q + '</b><div class="muted">Ответ: ' + q.a + ' | Ключи: ' + (q.kw || '—') + '</div></div>' +
-      '<button class="btn btn-sm" onclick="deleteQuestion(\'player\',' + i + ')">✕</button>' +
+      '<div style="display:flex; gap:4px;"><button class="btn btn-sm" onclick="editQuestionModal(\'player\',' + i + ')">✎</button><button class="btn btn-sm" onclick="deleteQuestion(\'player\',' + i + ')">✕</button></div>' +
     '</div>';
   }).join('');
 
   document.getElementById('adminDmQList').innerHTML = (worldState.security.dmQuestions || []).map(function(q, i) {
     return '<div class="row-between" style="background:var(--bg-card); padding:5px 8px; border:1px solid var(--gold-dim); border-radius:6px;">' +
       '<div><b>' + q.q + '</b><div class="muted">Ответ: ' + q.a + ' | Ключи: ' + (q.kw || '—') + '</div></div>' +
-      '<button class="btn btn-sm" onclick="deleteQuestion(\'dm\',' + i + ')">✕</button>' +
+      '<div style="display:flex; gap:4px;"><button class="btn btn-sm" onclick="editQuestionModal(\'dm\',' + i + ')">✎</button><button class="btn btn-sm" onclick="deleteQuestion(\'dm\',' + i + ')">✕</button></div>' +
     '</div>';
   }).join('');
-
-  document.getElementById('securityAlertsList').innerHTML = (worldState.alerts && worldState.alerts.length)
-    ? worldState.alerts.map(function(a) { return '<div>' + a.time + ' — 5 ошибок входа (' + a.role + '), ввод: «' + a.lastTry + '»</div>'; }).join('')
-    : "Тревог пока нет.";
 }
 
 function renderDesignPanel() {
   if (currentRole !== 'admin') return;
+  const ap = worldState.appearance || {};
+  const sc = ap.bgScale || 500;
+  document.getElementById('bgScaleRange').value = sc;
+  document.getElementById('bgScaleLabel').textContent = sc + " px";
+  document.getElementById('bgPreviewThumb').src = ap.customBg || "bg_watercolor.png";
+
+  document.getElementById('cardTexThumb').src = ap.cardTex || "bg_watercolor.png";
+  document.getElementById('cardTexSizeRange').value = ap.cardTexSize || 320;
+  document.getElementById('cardTexSizeLabel').textContent = (ap.cardTexSize || 320) + " px";
+  const opPct = Math.round((ap.cardTexOpacity !== undefined ? ap.cardTexOpacity : 0.18) * 100);
+  document.getElementById('cardTexOpRange').value = opPct;
+  document.getElementById('cardTexOpLabel').textContent = opPct + "%";
+  document.getElementById('cardTexToneSel').value = ap.cardTexTone || "none";
+
+  const mfBox = document.getElementById('modalFrameThumbBox');
+  mfBox.innerHTML = ap.modalFrame
+    ? '<img src="' + ap.modalFrame + '" style="width:100%; height:100%; object-fit:contain;" />'
+    : '<span class="muted">стандарт</span>';
+
   const iconDefs = [
     { key: "gem_diamond", label: "Камень: Алмаз" },
     { key: "gem_garnet", label: "Камень: Гранат" },
@@ -219,7 +236,7 @@ function renderDesignPanel() {
     { key: "dice_1", label: "Кубик: Провал (1)" },
     { key: "maint_tsreke", label: "Цреке (ремонт)" }
   ];
-  const icons = (worldState.appearance && worldState.appearance.icons) || {};
+  const icons = ap.icons || {};
   document.getElementById('customIconsGrid').innerHTML = iconDefs.map(function(d) {
     const src = icons[d.key];
     return '<div style="background:var(--bg-card); border:1px solid var(--gold-dim); border-radius:8px; padding:7px; text-align:center;">' +
@@ -246,4 +263,21 @@ function renderDesignPanel() {
       (jk.img ? '<img src="' + jk.img + '" style="max-height:70px; margin-top:5px; border-radius:6px;" />' : '') +
     '</div>';
   }).join('');
+}
+
+function renderLogsPanel() {
+  if (currentRole !== 'admin') return;
+  document.getElementById('lockedClicksBadge').textContent = worldState.lockedClicksCount || 0;
+  document.getElementById('securityAlertsList').innerHTML = (worldState.alerts && worldState.alerts.length)
+    ? worldState.alerts.map(function(a) { return '<div><b>' + a.time + '</b> — 5 ошибок входа (' + a.role + '), ввод: «' + a.lastTry + '»</div>'; }).join('')
+    : "Тревог пока нет.";
+
+  const logs = worldState.activityLog || [];
+  document.getElementById('activityLogList').innerHTML = logs.length
+    ? logs.map(function(item) {
+        return '<div style="background:var(--bg-card); border:1px solid var(--gold-dim); border-radius:6px; padding:5px 8px; font-size:13px;">' +
+          '<span class="muted">[' + item.time + ']</span> <b>' + item.actor + '</b>: ' + item.action +
+        '</div>';
+      }).join('')
+    : '<div class="muted">Записей пока нет.</div>';
 }
