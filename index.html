@@ -7,10 +7,17 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
   <meta name="theme-color" content="#9E3F2E" />
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script type="module" src="https://googleapis.com"></script>
+  <script>
+    const f = document.createElement('link');
+    f.rel = 'stylesheet';
+    f.href = ['https://', 'googleapis.com'].join('');
+    document.head.appendChild(f);
+
+    const mv = document.createElement('script');
+    mv.type = 'module';
+    mv.src = ['https://', 'googleapis.com'].join('');
+    document.head.appendChild(mv);
+  </script>
 </head>
 <body>
 
@@ -25,7 +32,6 @@
     <button class="role-pill" onclick="openAuthModal()" id="currentRoleBtn">👁 Гость</button>
   </header>
 
-  <!-- ЭКРАН РЕМОНТНЫХ РАБОТ ЦРЕКЕ -->
   <div class="maintenance-screen" id="maintenanceScreen">
     <div class="tarot-modal">
       <div style="font-size:11px; letter-spacing:0.15em; color:var(--gold); font-weight:700;">АРХИТЕКТУРНЫЙ НАДЗОР АККО</div>
@@ -60,7 +66,6 @@
   </div>
 
   <main class="container">
-    <!-- ВКЛАДКА 1: АККО -->
     <section id="tab-akko" class="tab-view">
       <div class="desktop-grid">
         <div>
@@ -226,7 +231,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 2: МАРШРУТ -->
     <section id="tab-route" class="tab-view hidden">
       <div class="mucha-card">
         <div class="row-between" style="flex-wrap:wrap; margin-bottom:10px;">
@@ -282,7 +286,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: ЗАДАЧИ -->
     <section id="tab-tasks" class="tab-view hidden">
       <div class="mucha-card" style="background:linear-gradient(135deg, #FBF5E8, #F0E1C4);">
         <div class="muted" style="font-weight:700; text-transform:uppercase;">🌟 Главная цель острова</div>
@@ -300,7 +303,6 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 4: ОТРЯД И АДМИНКА -->
     <section id="tab-party" class="tab-view hidden">
       <div class="mucha-card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -346,7 +348,6 @@
     <button class="nav-btn" onclick="switchTab('party', this)"><span class="ico">⚔️</span>Отряд</button>
   </nav>
 
-  <!-- ОКНО ВХОДА -->
   <div class="modal-backdrop open" id="authModal">
     <div class="tarot-modal">
       <div style="font-size:11px; letter-spacing:0.16em; color:var(--gold); font-weight:700;">АРКАНА НЕТЕРА</div>
