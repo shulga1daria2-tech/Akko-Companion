@@ -1,6 +1,7 @@
 let dragInfo = null;
 let routeTransform = { scale: 1, x: 0, y: 0 };
 let lvlTransform = { scale: 1, x: 0, y: 0 };
+let isSavingNow = false;
 
 function canEditWorld() { return currentRole === 'dm' || currentRole === 'admin'; }
 function canEditTasksAndParty() { return currentRole === 'player' || currentRole === 'dm' || currentRole === 'admin'; }
@@ -26,38 +27,60 @@ function showDmJoke() {
   openCardModal('<div style="font-size:11px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:20px; margin:4px 0 6px;">' + j.title + '</h3>' + imgHtml + '<p style="font-size:14px;">' + j.text + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял</button>');
 }
 
+function mergeCloudData(data) {
+  if (!data || !data.stats) return;
+  const localAp = worldState.appearance || {};
+  worldState = Object.assign({}, worldState, data);
+  worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "", modalFrame: "", cardTex: "", cardTexSize: 320, cardTexOpacity: 0.18, cardTexTone: "none", levelImages: {}, icons: {} }, localAp, data.appearance || {});
+  worldState.appearance.icons = Object.assign({}, localAp.icons || {}, (data.appearance && data.appearance.icons) || {});
+  worldState.appearance.levelImages = Object.assign({}, localAp.levelImages || {}, (data.appearance && data.appearance.levelImages) || {});
+  worldState.security = Object.assign({}, worldState.security, data.security || {});
+  ['alerts','activityLog','zones','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
+    worldState[k] = data[k] || worldState[k] || [];
+  });
+  worldState.jokes = (data.jokes && data.jokes.length) ? data.jokes : worldState.jokes;
+  worldState.party = data.party || worldState.party;
+  worldState.levels = data.levels || worldState.levels;
+  worldState.gems = data.gems || worldState.gems;
+}
+
 async function loadFromCloud() {
   try {
-    const res = await fetch(DB_URL + "/" + DATA_NODE + ".json");
+    const cached = localStorage.getItem('akko_local_backup');
+    if (cached) { try { mergeCloudData(JSON.parse(cached)); applyAppearance(); renderAll(); } catch (_) {} }
+
+    const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (data && data.stats) {
-      worldState = Object.assign({}, worldState, data);
-      worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "", modalFrame: "", cardTex: "", cardTexSize: 320, cardTexOpacity: 0.18, cardTexTone: "none", levelImages: {}, icons: {} }, data.appearance || {});
-      worldState.appearance.icons = Object.assign({}, worldState.appearance.icons, (data.appearance && data.appearance.icons) || {});
-      worldState.appearance.levelImages = (data.appearance && data.appearance.levelImages) || {};
-      worldState.security = Object.assign({}, worldState.security, data.security || {});
-      ['alerts','activityLog','zones','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
-        worldState[k] = data[k] || worldState[k] || [];
-      });
-      worldState.jokes = (data.jokes && data.jokes.length) ? data.jokes : worldState.jokes;
-      worldState.party = data.party || worldState.party;
-      worldState.levels = data.levels || worldState.levels;
-      worldState.gems = data.gems || worldState.gems;
+      mergeCloudData(data);
+      localStorage.setItem('akko_local_backup', JSON.stringify(worldState));
     } else {
       await saveToCloud();
     }
     setSyncStatus(true, "Акко синхронизирован");
-  } catch (e) { setSyncStatus(false, "Офлайн-режим"); }
+  } catch (e) { setSyncStatus(false, "Офлайн (" + e.message + ")"); }
   applyAppearance();
   renderAll();
 }
 
 async function saveToCloud() {
+  isSavingNow = true;
   setSyncStatus(true, "Сохранение...");
   try {
-    await fetch(DB_URL + "/" + DATA_NODE + ".json", { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(worldState) });
-    setSyncStatus(true, "Сохранено");
-  } catch (e) { setSyncStatus(false, "Ошибка сети"); }
+    localStorage.setItem('akko_local_backup', JSON.stringify(worldState));
+    const res = await fetch(DB_URL + "/" + DATA_NODE + ".json", {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(worldState)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setSyncStatus(true, "Сохранено в облако");
+  } catch (e) {
+    setSyncStatus(false, "Ошибка записи: " + e.message);
+  } finally {
+    setTimeout(function() { isSavingNow = false; }, 1200);
+  }
 }
 
 function setSyncStatus(ok, text) {
@@ -66,23 +89,21 @@ function setSyncStatus(ok, text) {
 }
 
 setInterval(async function() {
-  if (document.hidden) return;
+  if (document.hidden || isSavingNow) return;
+  const modalOpen = document.getElementById('cardModal')?.classList.contains('open');
+  if (modalOpen) return;
   try {
-    const res = await fetch(DB_URL + "/" + DATA_NODE + ".json");
+    const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
     const data = await res.json();
-    if (data && data.stats) {
-      worldState = Object.assign({}, worldState, data);
-      worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "", modalFrame: "", cardTex: "", cardTexSize: 320, cardTexOpacity: 0.18, cardTexTone: "none", levelImages: {}, icons: {} }, data.appearance || {});
-      ['alerts','activityLog','zones','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
-        worldState[k] = data[k] || worldState[k] || [];
-      });
-      worldState.party = data.party || worldState.party;
-      worldState.gems = data.gems || worldState.gems;
+    if (data && data.stats && !isSavingNow) {
+      mergeCloudData(data);
+      localStorage.setItem('akko_local_backup', JSON.stringify(worldState));
       applyAppearance();
       renderAll();
     }
   } catch (_) {}
-}, 9000);
+}, 10000);
 
 function applyAppearance() {
   const ap = worldState.appearance || {};
@@ -137,7 +158,7 @@ function compressImageFile(file, maxDim, quality, callback) {
       }
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', quality));
+      callback(c.toDataURL('image/webp', quality));
     };
     img.src = ev.target.result;
   };
@@ -149,7 +170,7 @@ async function savePartyWidth(v) { if (currentRole === 'admin') { worldState.par
 
 function uploadSeamlessBg(e) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 700, 0.82, async function(d) { worldState.appearance.customBg = d; applyAppearance(); renderDesignPanel(); logActivity("обновлён бесшовный фон страницы"); await saveToCloud(); });
+  compressImageFile(file, 550, 0.78, async function(d) { worldState.appearance.customBg = d; applyAppearance(); renderDesignPanel(); logActivity("обновлён бесшовный фон страницы"); await saveToCloud(); });
 }
 async function resetSeamlessBg() { if (currentRole === 'admin') { worldState.appearance.customBg = ""; applyAppearance(); renderDesignPanel(); await saveToCloud(); } }
 function previewBgScale(v) { document.getElementById('bgScaleLabel').textContent = v + " px"; document.body.style.backgroundSize = v + "px auto"; }
@@ -157,7 +178,7 @@ async function saveBgScale(v) { if (currentRole === 'admin') { worldState.appear
 
 function uploadCardTexture(e) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 600, 0.82, async function(d) { worldState.appearance.cardTex = d; applyAppearance(); renderDesignPanel(); logActivity("обновлена текстура пергамента окон"); await saveToCloud(); });
+  compressImageFile(file, 450, 0.75, async function(d) { worldState.appearance.cardTex = d; applyAppearance(); renderDesignPanel(); logActivity("обновлена текстура пергамента окон"); await saveToCloud(); });
 }
 async function resetCardTexture() { if (currentRole === 'admin') { worldState.appearance.cardTex = ""; applyAppearance(); renderDesignPanel(); await saveToCloud(); } }
 function previewCardTexStyle() {
@@ -180,22 +201,22 @@ async function saveCardTexStyle() {
 
 function uploadBlueprintFile(e) {
   const file = e.target.files[0]; if (!file || !canEditWorld()) return;
-  compressImageFile(file, 1400, 0.88, async function(d) { worldState.appearance.customBlueprint = d; applyAppearance(); logActivity("обновлён чертёж Акко"); await saveToCloud(); });
+  compressImageFile(file, 1200, 0.85, async function(d) { worldState.appearance.customBlueprint = d; applyAppearance(); logActivity("обновлён чертёж Акко"); await saveToCloud(); });
 }
 function uploadModalFrame(e) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 900, 0.88, async function(d) { worldState.appearance.modalFrame = d; applyAppearance(); renderDesignPanel(); logActivity("загружена PNG-рамка всплывающих окон"); await saveToCloud(); });
+  compressImageFile(file, 800, 0.85, async function(d) { worldState.appearance.modalFrame = d; applyAppearance(); renderDesignPanel(); logActivity("загружена PNG-рамка всплывающих окон"); await saveToCloud(); });
 }
 async function resetModalFrame() { if (currentRole === 'admin') { worldState.appearance.modalFrame = ""; applyAppearance(); renderDesignPanel(); await saveToCloud(); } }
 
 function uploadCustomIcon(e, key) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 320, 0.86, async function(d) { worldState.appearance.icons = worldState.appearance.icons || {}; worldState.appearance.icons[key] = d; applyAppearance(); renderAll(); await saveToCloud(); });
+  compressImageFile(file, 260, 0.84, async function(d) { worldState.appearance.icons = worldState.appearance.icons || {}; worldState.appearance.icons[key] = d; applyAppearance(); renderAll(); await saveToCloud(); });
 }
 async function clearCustomIcon(key) { if (currentRole === 'admin') { delete worldState.appearance.icons[key]; applyAppearance(); renderAll(); await saveToCloud(); } }
 function uploadHeroAvatar(e, hi) {
   const file = e.target.files[0]; if (!file || !canEditTasksAndParty()) return;
-  compressImageFile(file, 260, 0.84, async function(d) { worldState.party[hi].avatar = d; renderParty(); logActivity("обновлён аватар персонажа: " + worldState.party[hi].hero); await saveToCloud(); });
+  compressImageFile(file, 220, 0.82, async function(d) { worldState.party[hi].avatar = d; renderParty(); logActivity("обновлён аватар персонажа: " + worldState.party[hi].hero); await saveToCloud(); });
 }
 function addJokeModal() {
   if (currentRole !== 'admin') return;
