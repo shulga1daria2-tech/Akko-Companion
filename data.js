@@ -1,28 +1,42 @@
 const DB_URL = ["https://", "akko-4e7f1-default-rtdb.europe-west1.firebasedatabase.app"].join("");
-const DATA_NODE = "akkoGothicV2";
+const DATA_NODE = "akkoGothicV3";
 
 let currentRole = localStorage.getItem('akko_role') || 'guest';
 let selectedChallengeRole = null;
+let activeChallengeItem = null;
 let addingPinMode = false;
 let drawingZoneMode = false;
+let redrawZoneId = null;
 let currentPolygonPoints = [];
 let currentLevelIdx = 0;
 
 let worldState = {
   maintenance: false,
+  appearance: {
+    customBg: "",
+    bgScale: 500,
+    customBlueprint: ""
+  },
   security: {
-    playerQ: "Какой игрок планировался как «красная рубашка»?",
-    playerA: "Шашог",
-    playerKw: "шашог, гнолл",
-    typoJoke: true,
-    dmQ: "Кто свалился с неба на Акко?",
-    dmA: "Зеленый дракон",
+    playerQuestions: [
+      { id: "pq1", q: "Какой игрок планировался как «красная рубашка»?", a: "Шашог", kw: "шашог, гнолл", typoJoke: true }
+    ],
+    dmQuestions: [
+      { id: "dq1", q: "Кто свалился с неба на Акко?", a: "Зеленый дракон", kw: "дракон, зеленый" }
+    ],
     adminPin: "1404"
   },
   alerts: [],
   stats: {
     struct: 10,
     structRate: "-2/день",
+    structThresholds: [
+      { range: "< 10%", effect: "1д4 урона" },
+      { range: "10–30%", effect: "1 урона" },
+      { range: "30–50%", effect: "?" },
+      { range: "50–70%", effect: "??" },
+      { range: "70–90%", effect: "???" }
+    ],
     energy: 1,
     energyRate: "+1/день",
     energyDesc: "В случае, если структура города получает урон, хранилище работает как щит, поглощая его. Расход энергии равен урону",
@@ -31,9 +45,17 @@ let worldState = {
     altitude: "Высота полета: 300-600 футов",
     food: 22,
     foodRate: "-15/день",
+    foodGain: "+0/день",
     water: "~ ед.",
     waterRate: "+~/день"
   },
+  dailyLog: [
+    { day: 1, struct: "", energy: "", food: "", water: "", tsreke: "" },
+    { day: 2, struct: "", energy: "", food: "", water: "", tsreke: "" },
+    { day: 3, struct: "", energy: "", food: "", water: "", tsreke: "" },
+    { day: 4, struct: "", energy: "", food: "", water: "", tsreke: "" },
+    { day: 5, struct: "", energy: "", food: "", water: "", tsreke: "" }
+  ],
   gems: [
     { id: "diamond", name: "Алмаз", active: true },
     { id: "garnet", name: "Гранат", active: false },
