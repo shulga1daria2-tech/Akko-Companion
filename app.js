@@ -46,15 +46,12 @@ function mergeCloudData(data) {
 
 async function loadFromCloud() {
   try {
-    const cached = localStorage.getItem('akko_local_backup');
-    if (cached) { try { mergeCloudData(JSON.parse(cached)); applyAppearance(); renderAll(); } catch (_) {} }
-
+    localStorage.removeItem('akko_local_backup');
     const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (data && data.stats) {
       mergeCloudData(data);
-      localStorage.setItem('akko_local_backup', JSON.stringify(worldState));
     } else {
       await saveToCloud();
     }
@@ -68,7 +65,6 @@ async function saveToCloud() {
   isSavingNow = true;
   setSyncStatus(true, "Сохранение...");
   try {
-    localStorage.setItem('akko_local_backup', JSON.stringify(worldState));
     const res = await fetch(DB_URL + "/" + DATA_NODE + ".json", {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -98,7 +94,6 @@ setInterval(async function() {
     const data = await res.json();
     if (data && data.stats && !isSavingNow) {
       mergeCloudData(data);
-      localStorage.setItem('akko_local_backup', JSON.stringify(worldState));
       applyAppearance();
       renderAll();
     }
