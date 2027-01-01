@@ -37,25 +37,12 @@
     <button class="role-pill" onclick="openAuthModal()" id="currentRoleBtn">Гость</button>
   </header>
 
+  <!-- ЭКРАН РЕМОНТНЫХ РАБОТ -->
   <div class="maintenance-screen" id="maintenanceScreen">
-    <div class="scroll-modal">
+    <div class="scroll-modal" id="maintModalCard">
       <div style="font-size:11px; letter-spacing:0.15em; color:var(--gold);">АРХИТЕКТУРНЫЙ НАДЗОР АККО</div>
       <h2 style="font-size:24px; margin:6px 0;">Ведутся ремонтные работы</h2>
-      <div style="margin:10px auto;">
-        <svg width="190" height="100" viewBox="0 0 200 110">
-          <rect x="74" y="20" width="52" height="28" fill="#D4C5AE" stroke="#8F3329" stroke-width="1.5"/>
-          <g transform="translate(38,54)">
-            <ellipse cx="22" cy="24" rx="14" ry="8" fill="#8C6239" stroke="#241B15" stroke-width="1.5"/>
-            <path d="M10,22 Q2,8 14,4 Q20,2 18,9" fill="none" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/>
-            <path d="M24,16 A9,8 0 0,1 40,16 Z" fill="#E6B422" stroke="#241B15" stroke-width="1"/>
-          </g>
-          <g transform="translate(114,54)">
-            <ellipse cx="26" cy="24" rx="14" ry="8" fill="#8C6239" stroke="#241B15" stroke-width="1.5"/>
-            <path d="M38,22 Q46,8 34,4 Q28,2 30,9" fill="none" stroke="#8C6239" stroke-width="3" stroke-linecap="round"/>
-            <path d="M8,16 A9,8 0 0,1 24,16 Z" fill="#E6B422" stroke="#241B15" stroke-width="1"/>
-          </g>
-        </svg>
-      </div>
+      <div id="maintVisualBox" style="margin:10px auto;"></div>
       <p style="font-size:14px; line-height:1.4; margin:6px 0 12px;">Отряд цреке в строительных касках перетаскивает каменные блоки. Подождите завершения работ!</p>
       <button class="btn btn-sm" onclick="openAuthModal()">Вход для Администратора</button>
     </div>
@@ -67,6 +54,8 @@
       <button class="nav-btn" onclick="switchTab('route', this)">Маршрут</button>
       <button class="nav-btn" onclick="switchTab('tasks', this)">Задачи</button>
       <button class="nav-btn" onclick="switchTab('party', this)">Персонажи</button>
+      <button class="nav-btn admin-only hidden" onclick="switchTab('admin', this)">Админка</button>
+      <button class="nav-btn admin-only hidden" onclick="switchTab('design', this)">Оформление</button>
     </nav>
 
     <main class="main-area">
@@ -82,14 +71,17 @@
                 <button class="seg-tab" id="vmode-lvl" onclick="setVisualMode('lvl')">Уровни</button>
               </div>
 
-              <!-- 3D-модель + справа резерв под 3D уровни + снизу «Когда-нибудь будет так» -->
+              <!-- 3D-модель с превью «Когда-нибудь будет так» в левом нижнем углу -->
               <div id="view-3d">
                 <div style="display:flex; gap:6px; align-items:stretch;">
                   <div class="square-stage" style="flex:1;">
                     <model-viewer id="akkoModel" src="akko.glb" poster="start.png" camera-controls exposure="0.6" shadow-intensity="0.4" tone-mapping="neutral" camera-orbit="35deg 68deg 105%" onclick="handle3DClick(event)"></model-viewer>
+                    <div class="preview-corner-overlay">
+                      <img src="start.png" alt="Акко в цвете" />
+                      <span class="preview-corner-caption">Когда-нибудь будет так</span>
+                    </div>
                   </div>
-                  <!-- Резервная вертикальная полоса под будущие 3D-уровни -->
-                  <div id="future3dLevelsSlot" style="width:26px; border:1px dashed var(--gold-dim); border-radius:6px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-size:11px; color:var(--ink-muted); opacity:0.6;">
+                  <div id="future3dLevelsSlot" style="width:24px; border:1px dashed var(--gold-dim); border-radius:6px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-size:11px; color:var(--ink-muted); opacity:0.6;">
                     3D-слои
                   </div>
                 </div>
@@ -100,15 +92,9 @@
                     <button class="btn btn-sm btn-gold dm-only" id="btnAdd3DPin" onclick="toggle3DPinMode()">+ Метка 3D</button>
                   </div>
                 </div>
-
-                <!-- Цветное превью внизу -->
-                <div class="stat-box" style="margin-top:8px; margin-bottom:0; text-align:center; padding:6px;">
-                  <img src="start.png" alt="Акко в цвете" style="width:100%; max-height:175px; object-fit:contain; display:block; margin:0 auto; border-radius:4px;" />
-                  <div class="muted" style="margin-top:4px; font-style:italic;">Когда-нибудь будет так</div>
-                </div>
               </div>
 
-              <!-- Чертёж (загрузка прямо в приложении + без обрезки по высоте) -->
+              <!-- Чертёж -->
               <div id="view-bp" class="hidden">
                 <div class="blueprint-stage">
                   <img id="blueprintImg" src="blueprint.png" alt="Чертёж Акко" />
@@ -122,13 +108,17 @@
                 </div>
               </div>
 
-              <!-- Уровни (0..4 вертикально справа + разворачивание на весь экран) -->
+              <!-- Уровни (зум + панорамирование + вертикальные кнопки 0..4 справа) -->
               <div id="view-lvl" class="hidden">
                 <div class="level-split">
                   <div class="square-stage">
-                    <div class="map-canvas" id="levelMapCanvas">
-                      <img id="levelImg" src="0.png" alt="Карта уровня" />
-                      <svg id="levelZonesSvg" class="draw-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                    <div class="panzoom-viewport" id="lvlViewport">
+                      <div class="panzoom-layer" id="lvlTransformLayer">
+                        <div class="map-canvas">
+                          <img id="levelImg" src="0.png" alt="Карта уровня" draggable="false" />
+                          <svg id="levelZonesSvg" class="draw-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div class="level-vtabs">
@@ -140,9 +130,10 @@
                   </div>
                 </div>
                 <div class="row-between" style="margin-top:6px; flex-wrap:wrap;">
-                  <span class="muted" id="levelCaption">Жилой уровень</span>
-                  <div style="display:flex; gap:5px;">
-                    <button class="btn btn-sm" onclick="openFullscreenMap()">Развернуть карту</button>
+                  <span class="muted" id="levelCaption">Жилой уровень (колёсико — зум)</span>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn btn-sm" onclick="resetLevelZoom()">100%</button>
+                    <button class="btn btn-sm" onclick="openFullscreenMap()">Развернуть</button>
                     <button class="btn btn-sm btn-gold dm-only" id="btnDrawZone" onclick="toggleDrawZoneMode()">+ Область</button>
                   </div>
                 </div>
@@ -157,7 +148,6 @@
               </div>
             </div>
 
-            <!-- Список областей и 3D-меток с редактированием -->
             <div class="gothic-card">
               <div class="row-between" style="margin-bottom:6px;">
                 <h3 style="font-size:16px;">Места, проломы и 3D-метки</h3>
@@ -213,7 +203,6 @@
                 </div>
               </div>
 
-              <!-- Пища (с расходом и прибылью) и Вода -->
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
                 <div class="stat-box" style="margin:0;">
                   <div class="stat-head" style="margin-bottom:2px;">
@@ -237,7 +226,6 @@
                 </div>
               </div>
 
-              <!-- Жители и НИПы -->
               <div style="border-top:1px solid var(--gold-dim); padding-top:8px;">
                 <div class="row-between" style="margin-bottom:4px;">
                   <b style="color:var(--crimson);">Жители</b>
@@ -254,7 +242,7 @@
             </div>
           </div>
 
-          <!-- КОЛОНКА 3: ТЕКУЩИЕ ЭФФЕКТЫ, МАГИЧЕСКИЕ КАМУШКИ И ТАБЛИЧКА ИСТОРИИ ДНЕЙ -->
+          <!-- КОЛОНКА 3: ТЕКУЩИЕ ЭФФЕКТЫ, МАГИЧЕСКИЕ КАМУШКИ И ЖУРНАЛ ПО ДНЯМ -->
           <div>
             <div class="gothic-card">
               <div class="row-between" style="margin-bottom:8px;">
@@ -263,17 +251,18 @@
               </div>
               <div id="effectsList" style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;"></div>
 
-              <!-- Магические камушки перемещены сюда -->
               <div style="border-top:1px solid var(--gold-dim); padding-top:8px; margin-bottom:10px;">
                 <b style="color:var(--crimson); font-size:14px;">Магические камушки пульта</b>
                 <div class="gems-row" id="gemsContainer"></div>
               </div>
 
-              <!-- Интерактивная табличка истории по дням -->
               <div style="border-top:1px solid var(--gold-dim); padding-top:8px;">
                 <div class="row-between" style="margin-bottom:5px;">
                   <b style="color:var(--crimson); font-size:14px;">Журнал по дням</b>
-                  <button class="btn btn-sm" onclick="addLogRowModal()">+ День</button>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn btn-sm" onclick="downloadHistoryTxt()">Скачать .txt</button>
+                    <button class="btn btn-sm" onclick="addLogRowModal()">+ День</button>
+                  </div>
                 </div>
                 <div style="overflow-x:auto;">
                   <table class="excel-table" id="dailyLogTable"></table>
@@ -284,12 +273,11 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 2: МАРШРУТ (ЗУМ КОЛЕСИКОМ + ПЕРЕМЕЩЕНИЕ + БОКОВОЕ УПРАВЛЕНИЕ) -->
+      <!-- ВКЛАДКА 2: МАРШРУТ -->
       <section id="tab-route" class="tab-view hidden">
         <div class="gothic-card">
           <div class="route-layout">
             <div class="route-viewport" id="routeViewport">
-              <!-- Закреплённые угловые плашки -->
               <div class="route-corner-badge" style="top:10px; left:10px;">
                 <b style="color:var(--crimson); font-size:15px;">Маршрут дрейфа Акко</b>
                 <div class="muted">Север → Сердце Чульта (4 100 км • 78 дн.)</div>
@@ -299,7 +287,6 @@
                 <div class="muted" id="routeKmLabel">318 / 4 100 км</div>
               </div>
 
-              <!-- Трансформируемый слой карты -->
               <div class="route-transform-layer" id="routeTransformLayer">
                 <div style="position:relative; width:100%;">
                   <img src="world_map.png" alt="Карта Фаэруна" style="width:100%; height:auto; display:block;" draggable="false" />
@@ -319,7 +306,6 @@
               </div>
             </div>
 
-            <!-- Компактная боковая панель маршрута -->
             <div style="display:flex; flex-direction:column; gap:8px;">
               <div class="stat-box" style="margin:0;">
                 <b>Текущий день полёта</b>
@@ -347,7 +333,7 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 3: ЗАДАЧИ (ДОСТУПНЫ ДЛЯ РЕДАКТИРОВАНИЯ И ИГРОКАМ) -->
+      <!-- ВКЛАДКА 3: ЗАДАЧИ -->
       <section id="tab-tasks" class="tab-view hidden">
         <div class="gothic-card">
           <div class="muted" style="text-transform:uppercase;">Общая цель</div>
@@ -376,9 +362,9 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 4: ПЕРСОНАЖИ И ПАНЕЛЬ АДМИНА -->
+      <!-- ВКЛАДКА 4: ПЕРСОНАЖИ (УЗКАЯ КОЛОНКА С АВАТАРКАМИ) -->
       <section id="tab-party" class="tab-view hidden">
-        <div class="gothic-card">
+        <div class="gothic-card party-narrow">
           <div class="row-between" style="margin-bottom:8px;">
             <h3 style="font-size:18px;">Цели персонажей</h3>
             <div style="display:flex; gap:6px;">
@@ -388,9 +374,12 @@
           </div>
           <div id="partyContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
+      </section>
 
-        <div class="gothic-card hidden" id="adminPanelCard" style="border-color:var(--crimson);">
-          <h3 style="font-size:18px; margin-bottom:8px;">Панель Администратора</h3>
+      <!-- ВКЛАДКА 5: ОТДЕЛЬНАЯ ПАНЕЛЬ АДМИНИСТРАТОРА -->
+      <section id="tab-admin" class="tab-view hidden">
+        <div class="gothic-card party-narrow" style="border-color:var(--crimson);">
+          <h3 style="font-size:19px; margin-bottom:10px;">Панель Администратора</h3>
 
           <div class="stat-box">
             <div class="row-between">
@@ -399,7 +388,6 @@
             </div>
           </div>
 
-          <!-- Настройка бесшовного фона и его масштаба -->
           <div class="stat-box">
             <b>Акварельный бесшовный фон</b>
             <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
@@ -415,7 +403,6 @@
             </div>
           </div>
 
-          <!-- Пул рандомных вопросов для Игроков и Мастера -->
           <div class="stat-box">
             <div class="row-between" style="margin-bottom:6px;">
               <b>Вопросы для Игроков (случайный выбор)</b>
@@ -444,60 +431,106 @@
           </div>
         </div>
       </section>
+
+      <!-- ВКЛАДКА 6: ОФОРМЛЕНИЕ, ИКОНКИ И ШУТКИ -->
+      <section id="tab-design" class="tab-view hidden">
+        <div class="gothic-card party-narrow">
+          <h3 style="font-size:19px; margin-bottom:10px;">Оформление, иконки и D&D-шутки</h3>
+
+          <div class="stat-box">
+            <b>Форма всплывающих окон (PNG без фона)</b>
+            <div class="muted">Загрузите картинку рваного свитка/карты — она заменит стандартную форму всех всплывающих окон</div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <label class="btn btn-sm btn-gold" style="margin:0;">
+                Загрузить PNG-рамку
+                <input type="file" accept="image/*" class="hidden" onchange="uploadModalFrame(event)" />
+              </label>
+              <button class="btn btn-sm" onclick="resetModalFrame()">Сбросить рамку</button>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <b>Иконки камней, ролей, кубиков и цреке</b>
+            <div id="customIconsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:8px; margin-top:8px;"></div>
+          </div>
+
+          <div class="stat-box">
+            <div class="row-between" style="margin-bottom:6px;">
+              <b>Шутки при попытке лезть в права Мастера</b>
+              <button class="btn btn-sm btn-primary" onclick="addJokeModal()">+ Шутка</button>
+            </div>
+            <div id="adminJokesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
-  <!-- ПОЛНОЭКРАННОЕ ОКНО КАРТЫ УРОВНЯ -->
+  <!-- ПОЛНОЭКРАННОЕ ОКНО КАРТЫ УРОВНЯ (3 КОЛОНКИ: ИНФО СЛЕВА, КАРТА ПО ЦЕНТРУ, УРОВНИ СПРАВА) -->
   <div class="fullscreen-overlay" id="fullscreenMapOverlay" onclick="if(event.target===this) closeFullscreenMap()">
-    <div style="width:min(92vw, 82vh); display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:#FAF4E8;">
+    <div style="width:min(96vw, 1180px); display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:#FAF4E8;">
       <b id="fsLevelTitle" style="font-family:'Pangolin',cursive; font-size:18px; color:var(--gold);">Уровень</b>
       <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="resetLevelZoom()">100%</button>
         <button class="btn btn-sm btn-gold dm-only" id="btnFsDrawZone" onclick="toggleDrawZoneMode(true)">+ Область</button>
         <button class="btn btn-sm btn-primary" onclick="closeFullscreenMap()">Закрыть</button>
       </div>
     </div>
-    <div class="fullscreen-box">
-      <div class="map-canvas">
-        <img id="fsLevelImg" src="0.png" alt="Карта уровня" />
-        <svg id="fsLevelZonesSvg" class="draw-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+
+    <div class="fs-grid">
+      <!-- Левая панель: объекты и метки уровня -->
+      <div class="fs-side-panel">
+        <b style="color:var(--crimson); font-size:15px;">Места уровня</b>
+        <div id="fsPlacesList" style="display:flex; flex-direction:column; gap:5px; margin:6px 0 10px;"></div>
+        <b style="color:var(--crimson); font-size:15px;">Отметки и области</b>
+        <div id="fsZonesList" style="display:flex; flex-direction:column; gap:5px; margin-top:6px;"></div>
+      </div>
+
+      <!-- Центр: большая карта уровня с зумом -->
+      <div class="fullscreen-box">
+        <div class="panzoom-viewport" id="fsLvlViewport">
+          <div class="panzoom-layer" id="fsLvlTransformLayer">
+            <div class="map-canvas">
+              <img id="fsLevelImg" src="0.png" alt="Карта уровня" draggable="false" />
+              <svg id="fsLevelZonesSvg" class="draw-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Справа: вертикальные кнопки уровней 0..4 -->
+      <div class="level-vtabs" style="width:100%;">
+        <button class="btn btn-sm lvl-btn" data-lvl="0" onclick="selectLevel(0)">0. Жилой уровень</button>
+        <button class="btn btn-sm lvl-btn" data-lvl="1" onclick="selectLevel(1)">1. Лаборатория</button>
+        <button class="btn btn-sm lvl-btn" data-lvl="2" onclick="selectLevel(2)">2. Сады</button>
+        <button class="btn btn-sm lvl-btn" data-lvl="3" onclick="selectLevel(3)">3. Рубка</button>
+        <button class="btn btn-sm lvl-btn" data-lvl="4" onclick="selectLevel(4)">4. Мифаллар</button>
       </div>
     </div>
   </div>
 
   <!-- ОКНО ВХОДА -->
   <div class="modal-backdrop open" id="authModal">
-    <div class="scroll-modal">
+    <div class="scroll-modal" id="authScrollModal">
       <h2 style="font-size:23px; margin:2px 0 6px;">Кто вступает на борт Акко?</h2>
       <div id="lockoutBanner" class="hidden" style="background:#F5D3CF; border:1px solid #B84A3E; padding:8px; margin-bottom:8px; font-size:13px; color:#781D15;">
         <b>Доступ заблокирован на 24 часа!</b><br>Если вы не из нашей кампании, рекомендуем войти в гостевом режиме.
       </div>
       <div class="role-grid" id="roleCardsGrid">
         <div class="role-card" onclick="selectLoginRole('dm')">
-          <div class="role-img-box">
-            <img src="role_dm.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:32px; color:var(--crimson);">☀</span>
-          </div>
+          <div class="role-img-box" id="boxRoleDm"><span style="font-size:32px; color:var(--crimson);">☀</span></div>
           <b style="font-size:15px; color:var(--crimson);">О Великий Мастер</b>
         </div>
         <div class="role-card" onclick="selectLoginRole('admin')">
-          <div class="role-img-box">
-            <img src="role_admin.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:32px; color:var(--crimson);">⚙</span>
-          </div>
+          <div class="role-img-box" id="boxRoleAdmin"><span style="font-size:32px; color:var(--crimson);">⚙</span></div>
           <b style="font-size:15px; color:var(--crimson);">Администратор</b>
         </div>
         <div class="role-card" onclick="selectLoginRole('player')">
-          <div class="role-img-box">
-            <img src="role_player.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:26px; color:var(--crimson);">20 / 1</span>
-          </div>
+          <div class="role-img-box" id="boxRolePlayer"><span style="font-size:26px; color:var(--crimson);">20 / 1</span></div>
           <b style="font-size:15px; color:var(--crimson);">Игрок</b>
         </div>
         <div class="role-card" onclick="enterAsGuest()">
-          <div class="role-img-box">
-            <img src="role_guest.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <span style="display:none; font-size:30px; color:var(--slate);">👁</span>
-          </div>
+          <div class="role-img-box" id="boxRoleGuest"><span style="font-size:30px; color:var(--slate);">👁</span></div>
           <b style="font-size:15px; color:var(--slate);">Гость</b>
         </div>
       </div>
@@ -514,9 +547,8 @@
 
   <div class="modal-backdrop" id="cardModal"><div class="scroll-modal" id="cardModalBody"></div></div>
 
-    <script src="data.js"></script>
+  <script src="data.js"></script>
   <script src="render.js"></script>
   <script src="app.js"></script>
-
 </body>
 </html>
