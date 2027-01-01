@@ -2,18 +2,20 @@ const DM_JOKES = [
   {
     title: "На вас с неба летит рояль!",
     text: "Ой, кажется у вас нет божественного доступа Мастера. Вы зашли на территорию Мастера — из облаков прямо в кусты рядом с вами пикирует концертный рояль!",
-    svg: `<svg width="150" height="90" viewBox="0 0 160 95"><ellipse cx="80" cy="80" rx="55" ry="11" fill="#3D523E"/><circle cx="52" cy="74" r="14" fill="#4D664E"/><circle cx="106" cy="74" r="15" fill="#4D664E"/><path d="M55,20 L105,20 L105,40 C105,50 75,50 70,40 L55,40 Z" fill="#131110" stroke="#C59B56" stroke-width="2"/><rect x="57" y="40" width="32" height="5" fill="#EAE0D0"/></svg>`
+    svg: `<svg width="140" height="85" viewBox="0 0 160 95"><ellipse cx="80" cy="80" rx="55" ry="11" fill="#4E6E50"/><circle cx="52" cy="74" r="14" fill="#638765"/><circle cx="106" cy="74" r="15" fill="#638765"/><path d="M55,20 L105,20 L105,40 C105,50 75,50 70,40 L55,40 Z" fill="#241B15" stroke="#B08238" stroke-width="2"/><rect x="57" y="40" width="32" height="5" fill="#FAF4E8"/></svg>`
   },
   {
     title: "Это оказался Мимик!",
     text: "Вы потянулись изменить свиток Мастера, но строка отрастила зубы и попыталась откусить вам палец.",
-    svg: `<svg width="140" height="90" viewBox="0 0 150 95"><rect x="42" y="30" width="66" height="44" rx="6" fill="#5A3A22" stroke="#C59B56" stroke-width="2"/><path d="M42,48 L108,48" stroke="#131110" stroke-width="3"/><polygon points="50,48 55,57 60,48 65,57 70,48 75,57 80,48 85,57 90,48 95,57 100,48" fill="#EAE0D0"/></svg>`
+    svg: `<svg width="130" height="85" viewBox="0 0 150 95"><rect x="42" y="30" width="66" height="44" rx="6" fill="#7A4E2D" stroke="#241B15" stroke-width="2"/><path d="M42,48 L108,48" stroke="#241B15" stroke-width="3"/><polygon points="50,48 55,57 60,48 65,57 70,48 75,57 80,48 85,57 90,48 95,57 100,48" fill="#FAF4E8"/></svg>`
   }
 ];
 
+let dragInfo = null;
+
 function showDmJoke() {
   const j = DM_JOKES[Math.floor(Math.random() * DM_JOKES.length)];
-  openCardModal(`<div style="font-size:12px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:22px; margin:4px 0 8px;">${j.title}</h3><div style="margin:6px auto;">${j.svg}</div><p style="font-size:15px;">${j.text}</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял, не трогаю</button>`);
+  openCardModal(`<div style="font-size:11px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:20px; margin:4px 0 8px;">${j.title}</h3><div style="margin:4px auto;">${j.svg}</div><p style="font-size:14px;">${j.text}</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял, не трогаю</button>`);
 }
 
 function canEditWorld() { return currentRole === 'dm' || currentRole === 'admin'; }
@@ -45,7 +47,7 @@ async function saveToCloud() {
 }
 
 function setSyncStatus(ok, text) {
-  document.getElementById('syncDot').style.background = ok ? '#5D8A5E' : '#B84A3E';
+  document.getElementById('syncDot').style.background = ok ? '#4E6E50' : '#8F3329';
   document.getElementById('syncText').textContent = text;
 }
 
@@ -90,8 +92,7 @@ function selectLoginRole(role) {
   selectedChallengeRole = role;
   document.getElementById('roleCardsGrid').classList.add('hidden');
   document.getElementById('authChallengeBox').classList.remove('hidden');
-  const inp = document.getElementById('challengeInput');
-  inp.value = '';
+  const inp = document.getElementById('challengeInput'); inp.value = '';
   document.getElementById('challengeQuestionText').textContent = role === 'player' ? "Вопрос для Игроков: " + worldState.security.playerQ : role === 'dm' ? "Вопрос для Мастера: " + worldState.security.dmQ : "Введите 4-значный PIN Администратора:";
   setTimeout(() => inp.focus(), 80);
 }
@@ -156,8 +157,8 @@ async function submitAuthChallenge() {
 }
 
 function showD20Result(num, title, subtitle) {
-  const color = num === 20 ? '#5D755E' : '#8F3329';
-  openCardModal(`<div style="font-size:12px; color:var(--gold);">ПРОВЕРКА ДОСТУПА</div><h3 style="font-size:24px; margin:4px 0 8px;">${title}</h3><svg width="100" height="100" viewBox="0 0 110 110" style="margin:4px auto;"><polygon points="55,10 95,33 95,77 55,100 15,77 15,33" fill="${color}" stroke="#C59B56" stroke-width="2.2"/><text x="55" y="64" text-anchor="middle" fill="#EAE0D0" font-family="Pangolin, cursive" font-size="28">${num}</text></svg><p style="font-size:15px;">${subtitle}</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Продолжить</button>`);
+  const color = num === 20 ? '#4E6E50' : '#8F3329';
+  openCardModal(`<div style="font-size:11px; color:var(--gold);">ПРОВЕРКА ДОСТУПА</div><h3 style="font-size:22px; margin:4px 0 8px;">${title}</h3><svg width="96" height="96" viewBox="0 0 110 110" style="margin:4px auto;"><polygon points="55,10 95,33 95,77 55,100 15,77 15,33" fill="${color}" stroke="#B08238" stroke-width="2.2"/><text x="55" y="64" text-anchor="middle" fill="#FAF4E8" font-family="Pangolin, cursive" font-size="28">${num}</text></svg><p style="font-size:14px;">${subtitle}</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Продолжить</button>`);
 }
 
 function setVisualMode(mode) {
@@ -177,7 +178,7 @@ function selectLevel(idx) {
   document.getElementById('levelCaption').textContent = lvl.name;
   document.getElementById('levelImg').src = `${idx}.png`;
   document.getElementById('levelPlacesList').innerHTML = (lvl.places || []).map((pl, pIdx) => `
-    <div class="stat-box" style="margin:0; padding:7px 10px;">
+    <div class="stat-box" style="margin:0; padding:6px 8px;">
       <div class="row-between"><b class="inline-edit" onclick="editLevelPlace(${idx},${pIdx})">${pl.name}</b>${canEditWorld() ? `<button class="btn btn-sm" onclick="deleteLevelPlace(${idx},${pIdx})">✕</button>` : ''}</div>
       <div class="muted inline-edit" onclick="editLevelPlace(${idx},${pIdx})">${pl.desc}</div>
     </div>`).join('');
@@ -186,7 +187,7 @@ function selectLevel(idx) {
 
 function addLevelPlaceModal() {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Новое место</h3><input type="text" id="plNameInp" placeholder="Название (или ?)" /><textarea id="plDescInp" rows="2" placeholder="Описание..."></textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveLevelPlace()">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Новое место</h3><input type="text" id="plNameInp" placeholder="Название (или ?)" /><textarea id="plDescInp" rows="2" placeholder="Описание..."></textarea><div style="display:flex; gap:8px; margin-top:8px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveLevelPlace()">Добавить</button></div>`);
 }
 async function saveLevelPlace() {
   worldState.levels[currentLevelIdx].places.push({ name: document.getElementById('plNameInp').value.trim() || "?", desc: document.getElementById('plDescInp').value.trim() || "?" });
@@ -195,7 +196,7 @@ async function saveLevelPlace() {
 function editLevelPlace(lIdx, pIdx) {
   if (!canEditWorld()) return showDmJoke();
   const pl = worldState.levels[lIdx].places[pIdx];
-  openCardModal(`<h3 style="font-size:21px;">Редактировать место</h3><input type="text" id="editPlName" value="${pl.name}" /><textarea id="editPlDesc" rows="2">${pl.desc}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitEditPlace(${lIdx},${pIdx})">Сохранить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Редактировать место</h3><input type="text" id="editPlName" value="${pl.name}" /><textarea id="editPlDesc" rows="2">${pl.desc}</textarea><div style="display:flex; gap:8px; margin-top:8px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitEditPlace(${lIdx},${pIdx})">Сохранить</button></div>`);
 }
 async function commitEditPlace(lIdx, pIdx) {
   worldState.levels[lIdx].places[pIdx] = { name: document.getElementById('editPlName').value.trim() || "?", desc: document.getElementById('editPlDesc').value.trim() || "?" };
@@ -205,9 +206,8 @@ async function deleteLevelPlace(lIdx, pIdx) { if (!canEditWorld()) return showDm
 
 function toggleDrawZoneMode() {
   if (!canEditWorld()) return showDmJoke();
-  drawingZoneMode = !drawingZoneMode;
-  currentPolygonPoints = [];
-  document.getElementById('btnDrawZone').textContent = drawingZoneMode ? "Обведите область пальцем..." : "+ Нарисовать область";
+  drawingZoneMode = !drawingZoneMode; currentPolygonPoints = [];
+  document.getElementById('btnDrawZone').textContent = drawingZoneMode ? "Обведите область..." : "+ Область";
   const svg = document.getElementById('levelZonesSvg');
   if (!drawingZoneMode) { svg.onpointerdown = svg.onpointermove = svg.onpointerup = null; return; }
   let active = false;
@@ -216,7 +216,7 @@ function toggleDrawZoneMode() {
   svg.onpointermove = (e) => { if (active) { currentPolygonPoints.push(pt(e)); renderZones(); } };
   svg.onpointerup = () => {
     if (!active) return; active = false; drawingZoneMode = false;
-    document.getElementById('btnDrawZone').textContent = "+ Нарисовать область";
+    document.getElementById('btnDrawZone').textContent = "+ Область";
     svg.onpointerdown = svg.onpointermove = svg.onpointerup = null;
     if (currentPolygonPoints.length > 2) openNewZoneForm('2d', { level: currentLevelIdx, points: currentPolygonPoints });
     currentPolygonPoints = [];
@@ -226,7 +226,7 @@ function toggleDrawZoneMode() {
 function toggle3DPinMode() {
   if (!canEditWorld()) return showDmJoke();
   addingPinMode = !addingPinMode;
-  document.getElementById('btnAdd3DPin').textContent = addingPinMode ? "Нажмите на гору" : "+ Метка 3D";
+  document.getElementById('btnAdd3DPin').textContent = addingPinMode ? "Кликните по горе" : "+ Метка 3D";
 }
 function handle3DClick(e) {
   if (!addingPinMode) return;
@@ -237,7 +237,7 @@ function handle3DClick(e) {
 }
 
 function openNewZoneForm(mode, coords) {
-  openCardModal(`<h3 style="font-size:21px;">Новая область / отметка</h3><div style="text-align:left;"><select id="zoneTypeInp"><option value="hole">Дыра / пролом</option><option value="rubble">Завал / обрушение</option><option value="danger">Опасная зона</option></select><input type="text" id="zoneTitleInp" placeholder="Название..." /><textarea id="zoneDescInp" rows="2" placeholder="Описание..."></textarea><label style="display:flex; gap:6px; margin-top:8px;"><input type="checkbox" id="zoneSecretInp" style="width:auto;" /> Скрыть от игроков</label></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal(); renderZones();">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick='saveNewZone(${JSON.stringify(mode)}, ${JSON.stringify(coords)})'>Сохранить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Новая область / отметка</h3><div style="text-align:left;"><select id="zoneTypeInp"><option value="hole">Дыра / пролом</option><option value="rubble">Завал / обрушение</option><option value="danger">Опасная зона</option></select><input type="text" id="zoneTitleInp" placeholder="Название..." /><textarea id="zoneDescInp" rows="2" placeholder="Описание..."></textarea><label style="display:flex; gap:6px; margin-top:6px;"><input type="checkbox" id="zoneSecretInp" style="width:auto;" /> Скрыть от игроков</label></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal(); renderZones();">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick='saveNewZone(${JSON.stringify(mode)}, ${JSON.stringify(coords)})'>Сохранить</button></div>`);
 }
 async function saveNewZone(mode, coords) {
   worldState.zones.push({ id: "z_" + Date.now(), mode, ...coords, type: document.getElementById('zoneTypeInp').value, title: document.getElementById('zoneTitleInp').value.trim() || "Область", desc: document.getElementById('zoneDescInp').value.trim(), secret: document.getElementById('zoneSecretInp').checked });
@@ -247,13 +247,13 @@ async function saveNewZone(mode, coords) {
 function renderZones() {
   const visible = worldState.zones.filter(z => !z.secret || canEditWorld());
   document.getElementById('zonesCountLabel').textContent = visible.length;
-  const cols = { hole: { fill: "rgba(184,51,42,0.38)", stroke: "#E05A4E", tag: "Пролом" }, rubble: { fill: "rgba(197,155,86,0.38)", stroke: "#C59B56", tag: "Завал" }, danger: { fill: "rgba(122,75,148,0.38)", stroke: "#B582D4", tag: "Опасность" } };
+  const cols = { hole: { fill: "rgba(143,51,41,0.42)", stroke: "#8F3329", tag: "Пролом" }, rubble: { fill: "rgba(176,130,56,0.42)", stroke: "#B08238", tag: "Завал" }, danger: { fill: "rgba(105,62,130,0.42)", stroke: "#693E82", tag: "Опасность" } };
   let html = "";
   visible.filter(z => z.mode === '2d' && Number(z.level) === Number(currentLevelIdx)).forEach(z => {
     const c = cols[z.type] || cols.hole;
     html += `<polygon points="${z.points.join(' ')}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="0.9" onclick='showZoneDetails("${z.id}")' />`;
   });
-  if (currentPolygonPoints.length > 1) html += `<polyline points="${currentPolygonPoints.join(' ')}" fill="rgba(197,155,86,0.25)" stroke="#C59B56" stroke-width="1" />`;
+  if (currentPolygonPoints.length > 1) html += `<polyline points="${currentPolygonPoints.join(' ')}" fill="rgba(176,130,56,0.25)" stroke="#B08238" stroke-width="1" />`;
   document.getElementById('levelZonesSvg').innerHTML = html;
 
   const mv = document.getElementById('akkoModel');
@@ -265,7 +265,7 @@ function renderZones() {
 
   document.getElementById('zonesListContainer').innerHTML = visible.length ? visible.map(z => {
     const c = cols[z.type] || cols.hole;
-    return `<div class="stat-box" style="margin:0; padding:7px 10px; display:flex; justify-content:space-between; align-items:center;" onclick='jumpToZone("${z.id}")'><div><b>[${c.tag}] ${z.title}</b><div class="muted">${z.mode === '3d' ? '3D-модель' : (worldState.levels[z.level]?.name || '')} ${z.desc ? '• ' + z.desc : ''}</div></div>${canEditWorld() ? `<button class="btn btn-sm" onclick='event.stopPropagation(); deleteZone("${z.id}")'>✕</button>` : ''}</div>`;
+    return `<div class="stat-box" style="margin:0; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;" onclick='jumpToZone("${z.id}")'><div><b>[${c.tag}] ${z.title}</b><div class="muted">${z.mode === '3d' ? '3D-модель' : (worldState.levels[z.level]?.name || '')} ${z.desc ? '• ' + z.desc : ''}</div></div>${canEditWorld() ? `<button class="btn btn-sm" onclick='event.stopPropagation(); deleteZone("${z.id}")'>✕</button>` : ''}</div>`;
   }).join('') : `<div class="muted">Области проломов и завалов пока не отмечены.</div>`;
 }
 
@@ -277,19 +277,39 @@ function jumpToZone(id) {
 }
 function showZoneDetails(id) {
   const z = worldState.zones.find(x => x.id === id);
-  if (z) openCardModal(`<h3 style="font-size:22px;">${z.title}</h3><p style="font-size:15px;">${z.desc || 'Без описания'}</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Закрыть</button>`);
+  if (z) openCardModal(`<h3 style="font-size:20px;">${z.title}</h3><p style="font-size:14px;">${z.desc || 'Без описания'}</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Закрыть</button>`);
 }
 async function deleteZone(id) { if (!canEditWorld()) return showDmJoke(); worldState.zones = worldState.zones.filter(z => z.id !== id); renderZones(); await saveToCloud(); }
+
+// --- НАСТРАИВАЕМЫЕ КНОПКИ ШАГА (-5/-1/+1/+5) ---
+function getSteps(key) {
+  worldState.customSteps = worldState.customSteps || { struct: [-5, -1, 1, 5], energy: [-5, -1, 1, 5], food: [-5, -1, 1, 5], water: [-1, 1] };
+  return worldState.customSteps[key] || [-5, -1, 1, 5];
+}
+function editStepsModal(key, label) {
+  if (!canEditWorld()) return showDmJoke();
+  const arr = getSteps(key);
+  openCardModal(`<h3 style="font-size:19px;">Кнопки шага: ${label}</h3><div class="muted">Введите числа через запятую (например: -10, -1, 1, 10)</div><input type="text" id="stepsInp" value="${arr.join(', ')}" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveSteps('${key}')">Сохранить</button></div>`);
+}
+async function saveSteps(key) {
+  const nums = document.getElementById('stepsInp').value.split(',').map(s => Number(s.trim())).filter(n => !isNaN(n) && n !== 0);
+  if (nums.length) {
+    worldState.customSteps = worldState.customSteps || {};
+    worldState.customSteps[key] = nums;
+    renderStats(); await saveToCloud();
+  }
+  closeCardModal();
+}
 
 async function adjustStat(k, d) { if (!canEditWorld()) return showDmJoke(); worldState.stats[k] = Math.max(0, Number(worldState.stats[k]) + d); renderStats(); await saveToCloud(); }
 function editExactStat(k, l) {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">${l}</h3><input type="number" id="exactStatInp" value="${worldState.stats[k]}" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveExactStat('${k}')">Сохранить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">${l}</h3><input type="number" id="exactStatInp" value="${worldState.stats[k]}" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveExactStat('${k}')">Сохранить</button></div>`);
 }
 async function saveExactStat(k) { worldState.stats[k] = Math.max(0, Number(document.getElementById('exactStatInp').value)); closeCardModal(); renderStats(); await saveToCloud(); }
 function editField(k, l) {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">${l}</h3><textarea id="fieldValInp" rows="3">${worldState.stats[k] || ""}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveField('${k}')">Сохранить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">${l}</h3><textarea id="fieldValInp" rows="3">${worldState.stats[k] || ""}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveField('${k}')">Сохранить</button></div>`);
 }
 async function saveField(k) { worldState.stats[k] = document.getElementById('fieldValInp').value.trim(); closeCardModal(); renderStats(); await saveToCloud(); }
 async function adjustWater(d) {
@@ -303,7 +323,7 @@ async function toggleGem(i) { if (!canEditWorld()) return showDmJoke(); worldSta
 function openAdvanceDayModal() {
   if (!canEditWorld()) return showDmJoke();
   const rate = Math.abs(parseInt(String(worldState.stats.foodRate), 10)) || 15;
-  openCardModal(`<h3 style="font-size:22px;">Завершить День ${worldState.route.currentDay}?</h3><div style="text-align:left;"><label class="muted">Списать пищи:</label><input type="number" id="advFoodInp" value="${rate}" /><label class="muted">Урон структуре (%):</label><div style="display:flex; gap:6px;"><input type="number" id="advStructDmg" value="1" style="margin:0;" /><button class="btn btn-gold" onclick="document.getElementById('advStructDmg').value=Math.floor(Math.random()*4)+1">1d4</button></div><label class="muted">Дней вперёд по маршруту:</label><input type="number" id="advDaysStep" value="1" /></div><div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="confirmAdvanceDay()">Подтвердить</button></div>`);
+  openCardModal(`<h3 style="font-size:20px;">Завершить День ${worldState.route.currentDay}?</h3><div style="text-align:left;"><label class="muted">Списать пищи:</label><input type="number" id="advFoodInp" value="${rate}" /><label class="muted">Урон структуре (%):</label><div style="display:flex; gap:6px;"><input type="number" id="advStructDmg" value="1" style="margin:0;" /><button class="btn btn-gold" onclick="document.getElementById('advStructDmg').value=Math.floor(Math.random()*4)+1">1d4</button></div><label class="muted">Дней вперёд по маршруту:</label><input type="number" id="advDaysStep" value="1" /></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="confirmAdvanceDay()">Подтвердить</button></div>`);
 }
 async function confirmAdvanceDay() {
   worldState.stats.food = Math.max(0, Number(worldState.stats.food) - Number(document.getElementById('advFoodInp').value || 0));
@@ -312,39 +332,68 @@ async function confirmAdvanceDay() {
   closeCardModal(); renderAll(); await saveToCloud();
 }
 
+// --- РЕДАКТИРОВАНИЕ ЖИТЕЛЕЙ, НИПОВ, ЭФФЕКТОВ ---
 function addResidentModal() {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Добавить жителей</h3><input type="text" id="resN" placeholder="Народ..." /><input type="text" id="resC" placeholder="Кол-во..." /><input type="text" id="resM" placeholder="Примечание..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveRes()">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Добавить жителей</h3><input type="text" id="resN" placeholder="Народ..." /><input type="text" id="resC" placeholder="Кол-во..." /><input type="text" id="resM" placeholder="Примечание..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveRes()">Добавить</button></div>`);
 }
 async function saveRes() {
   const name = document.getElementById('resN').value.trim(); if (!name) return;
   worldState.residents.push({ id: "r_" + Date.now(), name, count: document.getElementById('resC').value.trim(), note: document.getElementById('resM').value.trim() });
   closeCardModal(); renderStats(); await saveToCloud();
 }
+function editResidentModal(i) {
+  if (!canEditWorld()) return showDmJoke();
+  const r = worldState.residents[i];
+  openCardModal(`<h3 style="font-size:19px;">Редактировать жителей</h3><input type="text" id="eResN" value="${r.name}" /><input type="text" id="eResC" value="${r.count || ''}" /><input type="text" id="eResM" value="${r.note || ''}" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitRes(${i})">Сохранить</button></div>`);
+}
+async function commitRes(i) {
+  worldState.residents[i] = { ...worldState.residents[i], name: document.getElementById('eResN').value.trim(), count: document.getElementById('eResC').value.trim(), note: document.getElementById('eResM').value.trim() };
+  closeCardModal(); renderStats(); await saveToCloud();
+}
 async function deleteResident(i) { if (!canEditWorld()) return showDmJoke(); worldState.residents.splice(i, 1); renderStats(); await saveToCloud(); }
 
 function addNpcModal() {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Добавить НИПа</h3><input type="text" id="npcN" placeholder="Имя..." /><input type="text" id="npcM" placeholder="Описание..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNpc()">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Добавить НИПа</h3><input type="text" id="npcN" placeholder="Имя..." /><input type="text" id="npcM" placeholder="Описание..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNpc()">Добавить</button></div>`);
 }
 async function saveNpc() {
   const name = document.getElementById('npcN').value.trim(); if (!name) return;
   worldState.npcs.push({ id: "n_" + Date.now(), name, note: document.getElementById('npcM').value.trim() });
   closeCardModal(); renderStats(); await saveToCloud();
 }
+function editNpcModal(i) {
+  if (!canEditWorld()) return showDmJoke();
+  const n = worldState.npcs[i];
+  openCardModal(`<h3 style="font-size:19px;">Редактировать НИПа</h3><input type="text" id="eNpcN" value="${n.name}" /><input type="text" id="eNpcM" value="${n.note || ''}" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitNpc(${i})">Сохранить</button></div>`);
+}
+async function commitNpc(i) {
+  worldState.npcs[i] = { ...worldState.npcs[i], name: document.getElementById('eNpcN').value.trim(), note: document.getElementById('eNpcM').value.trim() };
+  closeCardModal(); renderStats(); await saveToCloud();
+}
 async function deleteNpc(i) { if (!canEditWorld()) return showDmJoke(); worldState.npcs.splice(i, 1); renderStats(); await saveToCloud(); }
 
 function addEffectModal() {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Новый эффект</h3><textarea id="effT" rows="2" placeholder="Описание..."></textarea><textarea id="effD" rows="2" placeholder="Эффект:..."></textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveEff()">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Новый эффект</h3><textarea id="effT" rows="2" placeholder="Описание..."></textarea><textarea id="effD" rows="2" placeholder="Эффект:..."></textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveEff()">Добавить</button></div>`);
 }
 async function saveEff() {
   const title = document.getElementById('effT').value.trim(); if (!title) return;
   worldState.effects.push({ id: "e_" + Date.now(), title, desc: document.getElementById('effD').value.trim() });
   closeCardModal(); renderStats(); await saveToCloud();
 }
+function editEffectModal(i) {
+  if (!canEditWorld()) return showDmJoke();
+  const e = worldState.effects[i];
+  openCardModal(`<h3 style="font-size:19px;">Редактировать эффект</h3><textarea id="eEffT" rows="2">${e.title}</textarea><textarea id="eEffD" rows="2">${e.desc || ''}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitEff(${i})">Сохранить</button></div>`);
+}
+async function commitEff(i) {
+  worldState.effects[i] = { ...worldState.effects[i], title: document.getElementById('eEffT').value.trim(), desc: document.getElementById('eEffD').value.trim() };
+  closeCardModal(); renderStats(); await saveToCloud();
+}
 async function deleteEffect(i) { if (!canEditWorld()) return showDmJoke(); worldState.effects.splice(i, 1); renderStats(); await saveToCloud(); }
 
+// --- МАРШРУТ ---
 function getFantasyDate(d) {
   const b = new Date(2026, 3, 1); b.setDate(b.getDate() + Number(d));
   return `${b.getDate()} ${["января","февраля","марта","апреля","мая","июня","июля","августа"][b.getMonth()]}`;
@@ -370,24 +419,35 @@ function updateRouteVisuals() {
   const pin = document.getElementById('akkoMapPin'); pin.style.left = (cx / 10) + '%'; pin.style.top = (cy / 7.25) + '%';
 }
 
+// --- ЗАДАЧИ, ПЕРСОНАЖИ, ПОЛНОЕ РЕДАКТИРОВАНИЕ И ПЕРЕТАСКИВАНИЕ ---
 function buildStatusSelect(val, fn) {
   return `<select class="status-select st-${val}" onchange="${fn}">${STATUS_OPTIONS.map(o => `<option value="${o.val}" ${o.val===val?'selected':''}>${o.label}</option>`).join('')}</select>`;
 }
 function editMainGoal() {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Общая цель</h3><textarea id="mgInp" rows="2">${worldState.mainGoal}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveMG()">Сохранить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Общая цель</h3><textarea id="mgInp" rows="2">${worldState.mainGoal}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveMG()">Сохранить</button></div>`);
 }
 async function saveMG() { worldState.mainGoal = document.getElementById('mgInp').value.trim() || worldState.mainGoal; closeCardModal(); renderTasks(); await saveToCloud(); }
 
 function openAddTaskModal(kind) {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Новая задача</h3><input type="text" id="ntT" placeholder="Текст..." /><select id="ntS">${STATUS_OPTIONS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNT('${kind}')">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Новая задача</h3><input type="text" id="ntT" placeholder="Текст..." /><select id="ntS">${STATUS_OPTIONS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNT('${kind}')">Добавить</button></div>`);
 }
 async function saveNT(kind) {
   const title = document.getElementById('ntT').value.trim(); if (!title) return;
   const status = document.getElementById('ntS').value;
   if (kind === 'board') worldState.boardTasks.push({ id: "bt_"+Date.now(), status, title });
   else worldState.globalTasks.push({ id: "gt_"+Date.now(), status, title, subs: [] });
+  closeCardModal(); renderTasks(); await saveToCloud();
+}
+function editTaskModal(kind, i) {
+  if (!canEditWorld()) return showDmJoke();
+  const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i];
+  openCardModal(`<h3 style="font-size:19px;">Редактировать текст</h3><textarea id="etInp" rows="2">${item.title}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitTaskText('${kind}',${i})">Сохранить</button></div>`);
+}
+async function commitTaskText(kind, i) {
+  const v = document.getElementById('etInp').value.trim(); if (!v) return;
+  if (kind === 'board') worldState.boardTasks[i].title = v; else worldState.globalTasks[i].title = v;
   closeCardModal(); renderTasks(); await saveToCloud();
 }
 async function changeTaskStatus(kind, i, v) {
@@ -400,32 +460,71 @@ async function deleteTaskItem(kind, i) {
   if (kind === 'board') worldState.boardTasks.splice(i, 1); else worldState.globalTasks.splice(i, 1);
   renderTasks(); await saveToCloud();
 }
+
 function addSubtaskModal(i) {
   if (!canEditWorld()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:20px;">Подзадача</h3><input type="text" id="nsT" placeholder="Текст..." /><select id="nsS">${STATUS_OPTIONS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveSub(${i})">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Подзадача</h3><input type="text" id="nsT" placeholder="Текст..." /><select id="nsS">${STATUS_OPTIONS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveSub(${i})">Добавить</button></div>`);
 }
 async function saveSub(i) {
   const text = document.getElementById('nsT').value.trim(); if (!text) return;
+  worldState.globalTasks[i].subs = worldState.globalTasks[i].subs || [];
   worldState.globalTasks[i].subs.push({ status: document.getElementById('nsS').value, text });
   closeCardModal(); renderTasks(); await saveToCloud();
+}
+function editSubModal(gi, si) {
+  if (!canEditWorld()) return showDmJoke();
+  const s = worldState.globalTasks[gi].subs[si];
+  openCardModal(`<h3 style="font-size:19px;">Редактировать подзадачу</h3><textarea id="esInp" rows="2">${s.text}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitSub(${gi},${si})">Сохранить</button></div>`);
+}
+async function commitSub(gi, si) {
+  const v = document.getElementById('esInp').value.trim(); if (!v) return;
+  worldState.globalTasks[gi].subs[si].text = v; closeCardModal(); renderTasks(); await saveToCloud();
 }
 async function changeSubStatus(gi, si, v) { if (!canEditWorld()) { renderTasks(); return showDmJoke(); } worldState.globalTasks[gi].subs[si].status = v; renderTasks(); await saveToCloud(); }
 async function deleteSubtask(gi, si) { if (!canEditWorld()) return showDmJoke(); worldState.globalTasks[gi].subs.splice(si, 1); renderTasks(); await saveToCloud(); }
 
+// Drag & Drop сортировка для задач и целей
+function onDragStart(e, listType, idx, extra) {
+  dragInfo = { listType, idx, extra };
+  e.currentTarget.classList.add('dragging');
+}
+function onDragOver(e) { e.preventDefault(); }
+async function onDropItem(e, listType, targetIdx, extra) {
+  e.preventDefault();
+  if (!dragInfo || dragInfo.listType !== listType || dragInfo.extra !== extra || dragInfo.idx === targetIdx) return;
+  let arr = listType === 'board' ? worldState.boardTasks : listType === 'global' ? worldState.globalTasks : worldState.party[extra].goals;
+  const [moved] = arr.splice(dragInfo.idx, 1);
+  arr.splice(targetIdx, 0, moved);
+  dragInfo = null;
+  renderTasks(); renderParty(); await saveToCloud();
+}
+
 function addCharacterModal() {
   if (!canEditParty()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Добавить персонажа</h3><input type="text" id="nhN" placeholder="Имя..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveChar()">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Добавить персонажа</h3><input type="text" id="nhN" placeholder="Имя..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveChar()">Добавить</button></div>`);
 }
 async function saveChar() { const hero = document.getElementById('nhN').value.trim(); if (!hero) return; worldState.party.push({ hero, goals: [] }); closeCardModal(); renderParty(); await saveToCloud(); }
+function editHeroModal(hi) {
+  if (!canEditParty()) return showDmJoke();
+  openCardModal(`<h3 style="font-size:19px;">Редактировать имя</h3><input type="text" id="ehInp" value="${worldState.party[hi].hero}" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHero(${hi})">Сохранить</button></div>`);
+}
+async function commitHero(hi) { const v = document.getElementById('ehInp').value.trim(); if (v) worldState.party[hi].hero = v; closeCardModal(); renderParty(); await saveToCloud(); }
+
 function openAddHeroGoalModal(pre = 0) {
   if (!canEditParty()) return showDmJoke();
-  openCardModal(`<h3 style="font-size:21px;">Новая цель</h3><select id="hsI">${worldState.party.map((p,i)=>`<option value="${i}" ${i===pre?'selected':''}>${p.hero}</option>`).join('')}</select><input type="text" id="hgT" placeholder="Цель..." /><select id="hgS">${STATUS_OPTIONS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveHG()">Добавить</button></div>`);
+  openCardModal(`<h3 style="font-size:19px;">Новая цель</h3><select id="hsI">${worldState.party.map((p,i)=>`<option value="${i}" ${i===pre?'selected':''}>${p.hero}</option>`).join('')}</select><input type="text" id="hgT" placeholder="Цель..." /><select id="hgS">${STATUS_OPTIONS.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveHG()">Добавить</button></div>`);
 }
 async function saveHG() {
   const idx = Number(document.getElementById('hsI').value), text = document.getElementById('hgT').value.trim(); if (!text) return;
+  worldState.party[idx].goals = worldState.party[idx].goals || [];
   worldState.party[idx].goals.push({ status: document.getElementById('hgS').value, text });
   closeCardModal(); renderParty(); await saveToCloud();
 }
+function editHeroGoalModal(hi, gi) {
+  if (!canEditParty()) return showDmJoke();
+  openCardModal(`<h3 style="font-size:19px;">Редактировать цель</h3><textarea id="ehgInp" rows="2">${worldState.party[hi].goals[gi].text}</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHeroGoal(${hi},${gi})">Сохранить</button></div>`);
+}
+async function commitHeroGoal(hi, gi) { const v = document.getElementById('ehgInp').value.trim(); if (v) worldState.party[hi].goals[gi].text = v; closeCardModal(); renderParty(); await saveToCloud(); }
 async function changeHeroGoalStatus(hi, gi, v) { if (!canEditParty()) { renderParty(); return showDmJoke(); } worldState.party[hi].goals[gi].status = v; renderParty(); await saveToCloud(); }
 async function deleteHeroGoal(hi, gi) { if (!canEditParty()) return showDmJoke(); worldState.party[hi].goals.splice(gi, 1); renderParty(); await saveToCloud(); }
 
@@ -456,32 +555,52 @@ function renderStats() {
   const s = worldState.stats;
   document.getElementById('valStruct').textContent = s.struct; document.getElementById('valStructRate').textContent = s.structRate;
   document.getElementById('barStruct').style.width = Math.min(100, Math.max(0, Number(s.struct))) + '%';
+  document.getElementById('structStepBtns').innerHTML = getSteps('struct').map(v => `<button class="btn btn-sm" onclick="adjustStat('struct',${v})">${v>0?'+'+v:v}%</button>`).join('') + `<button class="btn btn-sm" onclick="editExactStat('struct','Структура (%)')">✎</button><button class="btn btn-sm" onclick="editStepsModal('struct','Структура')">⚙</button>`;
+
   document.getElementById('valEnergy').textContent = s.energy; document.getElementById('valEnergyRate').textContent = s.energyRate;
   document.getElementById('valEnergyDesc').textContent = s.energyDesc;
   document.getElementById('barEnergy').style.width = Math.min(100, Math.max(0, Number(s.energy))) + '%';
+  document.getElementById('energyStepBtns').innerHTML = getSteps('energy').map(v => `<button class="btn btn-sm" onclick="adjustStat('energy',${v})">${v>0?'+'+v:v}</button>`).join('') + `<button class="btn btn-sm" onclick="editExactStat('energy','Энергохранилище')">✎</button><button class="btn btn-sm" onclick="editStepsModal('energy','Энергия')">⚙</button>`;
+
   document.getElementById('valTsreke').textContent = s.tsreke; document.getElementById('valSpeed').textContent = s.speed; document.getElementById('valAltitude').textContent = s.altitude;
   document.getElementById('valFood').textContent = s.food; document.getElementById('valFoodRate').textContent = s.foodRate;
+  document.getElementById('foodStepBtns').innerHTML = getSteps('food').map(v => `<button class="btn btn-sm" onclick="adjustStat('food',${v})">${v>0?'+'+v:v}</button>`).join('') + `<button class="btn btn-sm" onclick="editStepsModal('food','Пища')">⚙</button>`;
+
   document.getElementById('valWater').textContent = s.water; document.getElementById('valWaterRate').textContent = s.waterRate;
+  document.getElementById('waterStepBtns').innerHTML = getSteps('water').map(v => `<button class="btn btn-sm" onclick="adjustWater(${v})">${v>0?'+'+v:v}</button>`).join('') + `<button class="btn btn-sm btn-gold" onclick="setWaterInfinity()">∞</button><button class="btn btn-sm" onclick="editStepsModal('water','Вода')">⚙</button>`;
 
   document.getElementById('gemsContainer').innerHTML = worldState.gems.map((g, i) => `<div class="gem-chip ${g.active?'active':''}" onclick="toggleGem(${i})">${g.active?'◆':'◇'} ${g.name}</div>`).join('');
-  document.getElementById('residentsList').innerHTML = (worldState.residents || []).map((r, i) => `<div class="row-between stat-box" style="margin:0; padding:6px 10px;"><div><b>${r.name}</b> ${r.count?`(${r.count})`:''} <span class="muted">${r.note}</span></div>${canEditWorld()?`<button class="btn btn-sm" onclick="deleteResident(${i})">✕</button>`:''}</div>`).join('');
-  document.getElementById('npcsList').innerHTML = (worldState.npcs || []).map((n, i) => `<div class="row-between stat-box" style="margin:0; padding:6px 10px;"><div><b>${n.name}</b> <span class="muted">— ${n.note}</span></div>${canEditWorld()?`<button class="btn btn-sm" onclick="deleteNpc(${i})">✕</button>`:''}</div>`).join('');
-  document.getElementById('effectsList').innerHTML = (worldState.effects || []).map((e, i) => `<div class="stat-box" style="margin:0; padding:8px 10px;"><div class="row-between"><span>${e.title}</span>${canEditWorld()?`<button class="btn btn-sm" onclick="deleteEffect(${i})">✕</button>`:''}</div>${e.desc?`<div class="muted" style="margin-top:4px; color:var(--gold);">${e.desc}</div>`:''}</div>`).join('');
+  document.getElementById('residentsList').innerHTML = (worldState.residents || []).map((r, i) => `<div class="row-between stat-box" style="margin:0; padding:5px 8px;"><div class="inline-edit" onclick="editResidentModal(${i})"><b>${r.name}</b> ${r.count?`(${r.count})`:''} <span class="muted">${r.note || ''}</span></div>${canEditWorld()?`<button class="btn btn-sm" onclick="deleteResident(${i})">✕</button>`:''}</div>`).join('');
+  document.getElementById('npcsList').innerHTML = (worldState.npcs || []).map((n, i) => `<div class="row-between stat-box" style="margin:0; padding:5px 8px;"><div class="inline-edit" onclick="editNpcModal(${i})"><b>${n.name}</b> <span class="muted">— ${n.note || ''}</span></div>${canEditWorld()?`<button class="btn btn-sm" onclick="deleteNpc(${i})">✕</button>`:''}</div>`).join('');
+  document.getElementById('effectsList').innerHTML = (worldState.effects || []).map((e, i) => `<div class="stat-box" style="margin:0; padding:7px 9px;"><div class="row-between"><span class="inline-edit" onclick="editEffectModal(${i})">${e.title}</span>${canEditWorld()?`<button class="btn btn-sm" onclick="deleteEffect(${i})">✕</button>`:''}</div>${e.desc?`<div class="muted inline-edit" onclick="editEffectModal(${i})" style="margin-top:3px; color:var(--crimson);">${e.desc}</div>`:''}</div>`).join('');
 }
 
 function renderTasks() {
   document.getElementById('mainGoalText').textContent = worldState.mainGoal;
-  document.getElementById('boardTasksContainer').innerHTML = (worldState.boardTasks || []).map((t, i) => `<div class="row-between stat-box" style="margin:0; padding:7px 10px;"><span>${t.title}</span><div style="display:flex; gap:4px;">${buildStatusSelect(t.status, `changeTaskStatus('board',${i},this.value)`)}${canEditWorld()?`<button class="btn btn-sm" onclick="deleteTaskItem('board',${i})">✕</button>`:''}</div></div>`).join('');
+  document.getElementById('boardTasksContainer').innerHTML = (worldState.boardTasks || []).map((t, i) => `
+    <div class="row-between stat-box" style="margin:0; padding:6px 8px;" draggable="${canEditWorld()}" ondragstart="onDragStart(event,'board',${i})" ondragover="onDragOver(event)" ondrop="onDropItem(event,'board',${i})">
+      <div style="display:flex; align-items:center; gap:4px;"><span class="drag-handle">⋮⋮</span><span class="inline-edit" onclick="editTaskModal('board',${i})">${t.title}</span></div>
+      <div style="display:flex; gap:4px;">${buildStatusSelect(t.status, `changeTaskStatus('board',${i},this.value)`)}${canEditWorld()?`<button class="btn btn-sm" onclick="deleteTaskItem('board',${i})">✕</button>`:''}</div>
+    </div>`).join('');
+
   document.getElementById('globalTasksContainer').innerHTML = (worldState.globalTasks || []).map((gt, i) => {
-    const subs = (gt.subs || []).map((sub, si) => `<div class="row-between" style="padding:4px 0 4px 12px; border-left:1px solid var(--gold-dim); margin-top:4px;"><span>↳ ${sub.text}</span><div style="display:flex; gap:4px;">${buildStatusSelect(sub.status, `changeSubStatus(${i},${si},this.value)`)}${canEditWorld()?`<button class="btn btn-sm" onclick="deleteSubtask(${i},${si})">✕</button>`:''}</div></div>`).join('');
-    return `<div class="stat-box" style="margin:0;"><div class="row-between"><b>${gt.title}</b><div style="display:flex; gap:4px;">${buildStatusSelect(gt.status, `changeTaskStatus('global',${i},this.value)`)}${canEditWorld()?`<button class="btn btn-sm" onclick="addSubtaskModal(${i})">+шаг</button><button class="btn btn-sm" onclick="deleteTaskItem('global',${i})">✕</button>`:''}</div></div>${subs}</div>`;
+    const subs = (gt.subs || []).map((sub, si) => `<div class="row-between" style="padding:3px 0 3px 12px; border-left:1px solid var(--gold-dim); margin-top:4px;"><span class="inline-edit" onclick="editSubModal(${i},${si})">↳ ${sub.text}</span><div style="display:flex; gap:4px;">${buildStatusSelect(sub.status, `changeSubStatus(${i},${si},this.value)`)}${canEditWorld()?`<button class="btn btn-sm" onclick="deleteSubtask(${i},${si})">✕</button>`:''}</div></div>`).join('');
+    return `
+      <div class="stat-box" style="margin:0; padding:6px 8px;" draggable="${canEditWorld()}" ondragstart="onDragStart(event,'global',${i})" ondragover="onDragOver(event)" ondrop="onDropItem(event,'global',${i})">
+        <div class="row-between"><div style="display:flex; align-items:center; gap:4px;"><span class="drag-handle">⋮⋮</span><b class="inline-edit" onclick="editTaskModal('global',${i})">${gt.title}</b></div><div style="display:flex; gap:4px;">${buildStatusSelect(gt.status, `changeTaskStatus('global',${i},this.value)`)}${canEditWorld()?`<button class="btn btn-sm" onclick="addSubtaskModal(${i})">+шаг</button><button class="btn btn-sm" onclick="deleteTaskItem('global',${i})">✕</button>`:''}</div></div>
+        ${subs}
+      </div>`;
   }).join('');
 }
 
 function renderParty() {
   document.getElementById('partyContainer').innerHTML = (worldState.party || []).map((h, hi) => {
-    const goals = (h.goals || []).map((g, gi) => `<div class="row-between" style="padding:5px 0; border-top:1px dashed var(--gold-dim);"><span>• ${g.text}</span><div style="display:flex; gap:4px;">${buildStatusSelect(g.status, `changeHeroGoalStatus(${hi},${gi},this.value)`)}${canEditParty()?`<button class="btn btn-sm" onclick="deleteHeroGoal(${hi},${gi})">✕</button>`:''}</div></div>`).join('');
-    return `<div class="stat-box" style="margin:0;"><div class="row-between" style="margin-bottom:4px;"><b style="font-size:18px; color:var(--gold);">${h.hero}</b>${canEditParty()?`<button class="btn btn-sm" onclick="openAddHeroGoalModal(${hi})">+ цель</button>`:''}</div>${goals || '<div class="muted">Целей пока нет</div>'}</div>`;
+    const goals = (h.goals || []).map((g, gi) => `
+      <div class="row-between" style="padding:4px 0; border-top:1px dashed var(--gold-dim);" draggable="${canEditParty()}" ondragstart="onDragStart(event,'goal',${gi},${hi})" ondragover="onDragOver(event)" ondrop="onDropItem(event,'goal',${gi},${hi})">
+        <div style="display:flex; align-items:center; gap:4px;"><span class="drag-handle">⋮⋮</span><span class="inline-edit" onclick="editHeroGoalModal(${hi},${gi})">${g.text}</span></div>
+        <div style="display:flex; gap:4px;">${buildStatusSelect(g.status, `changeHeroGoalStatus(${hi},${gi},this.value)`)}${canEditParty()?`<button class="btn btn-sm" onclick="deleteHeroGoal(${hi},${gi})">✕</button>`:''}</div>
+      </div>`).join('');
+    return `<div class="stat-box" style="margin:0;"><div class="row-between" style="margin-bottom:4px;"><b class="inline-edit" onclick="editHeroModal(${hi})" style="font-size:16px; color:var(--crimson);">${h.hero}</b>${canEditParty()?`<button class="btn btn-sm" onclick="openAddHeroGoalModal(${hi})">+ цель</button>`:''}</div>${goals || '<div class="muted">Целей пока нет</div>'}</div>`;
   }).join('');
 }
 
