@@ -5,11 +5,17 @@ function renderAll() {
 
   const isWorldEd = canEditWorld();
   const isAdm = currentRole === 'admin';
+  const isZoneEd = canEditZones();
   document.querySelectorAll('.dm-only').forEach(function(el) { el.classList.toggle('hidden', !isWorldEd); });
   document.querySelectorAll('.admin-only').forEach(function(el) { el.classList.toggle('hidden', !isAdm); });
+  document.querySelectorAll('.zone-ed-only').forEach(function(el) { el.classList.toggle('hidden', !isZoneEd); });
+
+  const wPinBtn = document.getElementById('btnAddWorldPin');
+  if (wPinBtn) wPinBtn.classList.toggle('hidden', !canEditWorldPins());
 
   renderStats();
   renderZones();
+  renderWorldPins();
   updateRouteVisuals();
   renderTasks();
   renderParty();
@@ -108,9 +114,31 @@ function renderStats() {
     }).join('') + '</tbody>';
 }
 
+function renderWorldPins() {
+  const layer = document.getElementById('worldPinsLayer');
+  const listEl = document.getElementById('worldPinsList');
+  if (!layer || !listEl) return;
+  const pins = worldState.worldPins || [];
+  const canEd = canEditWorldPins();
+
+  layer.innerHTML = pins.map(function(p, i) {
+    return '<div class="world-pin-marker" style="left:' + p.x + '%; top:' + p.y + '%;" onclick="event.stopPropagation(); showWorldPinDetails(' + i + ')">' +
+      '<div class="world-pin-dot" style="background:' + (p.color || '#8F3329') + ';"></div>' +
+      '<div class="world-pin-label">' + p.title + '</div>' +
+    '</div>';
+  }).join('');
+
+  listEl.innerHTML = pins.length ? pins.map(function(p, i) {
+    return '<div class="row-between" style="background:var(--bg-card); border:1px solid var(--gold-dim); border-radius:6px; padding:4px 6px; font-size:12px;" onclick="showWorldPinDetails(' + i + ')">' +
+      '<div style="cursor:pointer;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:' + (p.color || '#8F3329') + '; margin-right:4px;"></span><b>' + p.title + '</b></div>' +
+      (canEd ? '<div style="display:flex; gap:3px;"><button class="btn btn-sm" onclick="event.stopPropagation(); editWorldPinModal(' + i + ')">✎</button><button class="btn btn-sm" onclick="event.stopPropagation(); deleteWorldPin(' + i + ')">✕</button></div>' : '') +
+    '</div>';
+  }).join('') : '<div class="muted">Пользовательских точек пока нет</div>';
+}
+
 function renderTasks() {
   document.getElementById('mainGoalText').textContent = worldState.mainGoal;
-  const ed = canEditTasksAndParty();
+  const ed = canEditTasks();
 
   document.getElementById('boardTasksContainer').innerHTML = (worldState.boardTasks || []).map(function(t, i) {
     return '<div class="row-between stat-box" style="margin:0; padding:6px 8px;" draggable="' + ed + '" ondragstart="onDragStart(event,\'board\',' + i + ')" ondragover="onDragOver(event)" ondrop="onDropItem(event,\'board\',' + i + ')">' +
@@ -146,34 +174,43 @@ function renderTasks() {
 }
 
 function renderParty() {
-  const ed = canEditTasksAndParty();
+  const edGoals = canEditPartyGoals();
+  const edHeroes = canManageHeroes();
+  const edAv = canUploadAvatars();
+
   document.getElementById('partyContainer').innerHTML = (worldState.party || []).map(function(h, hi) {
     const avHtml = h.avatar
-      ? '<img class="hero-avatar" src="' + h.avatar + '" alt="" />'
-      : '<div class="hero-avatar" style="display:flex; align-items:center; justify-content:center; color:var(--crimson); font-weight:bold;">' + (h.hero ? h.hero.charAt(0) : '?') + '</div>';
+      ? '<img class="hero-avatar-lg" src="' + h.avatar + '" alt="" />'
+      : '<div class="hero-avatar-lg" style="display:flex; align-items:center; justify-content:center; color:var(--crimson); font-family:\'Pangolin\',cursive; font-size:44px;">' + (h.hero ? h.hero.charAt(0) : '?') + '</div>';
 
     const goals = (h.goals || []).map(function(g, gi) {
-      return '<div class="row-between" style="padding:4px 0; border-top:1px dashed var(--gold-dim);" draggable="' + ed + '" ondragstart="onDragStart(event,\'goal\',' + gi + ',' + hi + ')" ondragover="onDragOver(event)" ondrop="onDropItem(event,\'goal\',' + gi + ',' + hi + ')">' +
+      return '<div class="row-between" style="padding:5px 0; border-bottom:1px dashed var(--gold-dim);" draggable="' + edGoals + '" ondragstart="onDragStart(event,\'goal\',' + gi + ',' + hi + ')" ondragover="onDragOver(event)" ondrop="onDropItem(event,\'goal\',' + gi + ',' + hi + ')">' +
         '<div style="display:flex; align-items:center; gap:4px;"><span class="drag-handle">⋮⋮</span><span class="inline-edit" onclick="editHeroGoalModal(' + hi + ',' + gi + ')">' + g.text + '</span></div>' +
         '<div style="display:flex; gap:4px;">' +
           buildStatusSelect(g.status, 'changeHeroGoalStatus(' + hi + ',' + gi + ',this.value)') +
-          (ed ? '<button class="btn btn-sm" onclick="deleteHeroGoal(' + hi + ',' + gi + ')">✕</button>' : '') +
+          (edGoals ? '<button class="btn btn-sm" onclick="deleteHeroGoal(' + hi + ',' + gi + ')">✕</button>' : '') +
         '</div>' +
       '</div>';
     }).join('');
 
-    return '<div class="stat-box" style="margin:0;">' +
-      '<div class="row-between" style="margin-bottom:6px;">' +
-        '<div style="display:flex; align-items:center; gap:8px;">' +
+    return '<div class="stat-box" style="margin:0; padding:10px;">' +
+      '<div class="hero-card-layout">' +
+        '<div class="hero-profile-col">' +
           avHtml +
-          '<b class="inline-edit" onclick="editHeroModal(' + hi + ')" style="font-size:16px; color:var(--crimson);">' + h.hero + '</b>' +
+          '<b class="inline-edit" onclick="editHeroModal(' + hi + ')" style="font-size:17px; color:var(--crimson); line-height:1.15;">' + h.hero + '</b>' +
+          '<div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:center;">' +
+            (edAv ? '<label class="btn btn-sm" style="margin:0;">Фото<input type="file" accept="image/*" class="hidden" onchange="uploadHeroAvatar(event,' + hi + ')" /></label>' : '') +
+            (edHeroes ? '<button class="btn btn-sm" onclick="moveHero(' + hi + ',-1)">↑</button><button class="btn btn-sm" onclick="moveHero(' + hi + ',1)">↓</button><button class="btn btn-sm" onclick="deleteHero(' + hi + ')">✕</button>' : '') +
+          '</div>' +
         '</div>' +
-        (ed ? '<div style="display:flex; gap:4px;">' +
-          '<label class="btn btn-sm" style="margin:0;">Фото<input type="file" accept="image/*" class="hidden" onchange="uploadHeroAvatar(event,' + hi + ')" /></label>' +
-          '<button class="btn btn-sm" onclick="openAddHeroGoalModal(' + hi + ')">+ цель</button>' +
-        '</div>' : '') +
+        '<div class="hero-goals-col">' +
+          '<div class="row-between" style="margin-bottom:4px;">' +
+            '<span class="muted">Личные цели героя</span>' +
+            (edGoals ? '<button class="btn btn-sm btn-gold" onclick="openAddHeroGoalModal(' + hi + ')">+ цель</button>' : '') +
+          '</div>' +
+          (goals || '<div class="muted">Целей пока нет</div>') +
+        '</div>' +
       '</div>' +
-      (goals || '<div class="muted">Целей пока нет</div>') +
     '</div>';
   }).join('');
 }
@@ -181,10 +218,27 @@ function renderParty() {
 function renderAdminPanel() {
   if (currentRole !== 'admin') return;
   document.getElementById('btnToggleMaint').textContent = worldState.maintenance ? "Выключить ремонт" : "Включить ремонт";
-  const pw = worldState.partyWidth || 760;
+  const pw = worldState.partyWidth || 820;
   document.getElementById('partyWidthRange').value = pw;
   document.getElementById('partyWidthLabel').textContent = pw + " px";
   document.getElementById('cfgAdminPin').value = worldState.security.adminPin || "1404";
+
+  const perms = worldState.playerPermissions || {};
+  const permItems = [
+    { key: "editTasks", label: "Редактировать задачи Акко и проблемы" },
+    { key: "editPartyGoals", label: "Редактировать цели персонажей" },
+    { key: "manageHeroes", label: "Добавлять/удалять и двигать персонажей" },
+    { key: "uploadAvatars", label: "Загружать аватарки персонажей" },
+    { key: "editWorldPins", label: "Ставить и править точки на карте мира" },
+    { key: "editZones", label: "Рисовать области и 3D-метки на Акко" },
+    { key: "editStats", label: "Менять характеристики и тексты острова" }
+  ];
+  document.getElementById('playerPermsGrid').innerHTML = permItems.map(function(p) {
+    return '<label style="display:flex; align-items:center; gap:6px; background:var(--bg-card); padding:6px 8px; border:1px solid var(--gold-dim); border-radius:6px; cursor:pointer; font-size:13px;">' +
+      '<input type="checkbox" style="width:auto; margin:0;" ' + (perms[p.key] ? 'checked' : '') + ' onchange="togglePlayerPerm(\'' + p.key + '\', this.checked)" />' +
+      '<span>' + p.label + '</span>' +
+    '</label>';
+  }).join('');
 
   document.getElementById('adminPlayerQList').innerHTML = (worldState.security.playerQuestions || []).map(function(q, i) {
     return '<div class="row-between" style="background:var(--bg-card); padding:5px 8px; border:1px solid var(--gold-dim); border-radius:6px;">' +
@@ -268,9 +322,17 @@ function renderDesignPanel() {
 function renderLogsPanel() {
   if (currentRole !== 'admin') return;
   document.getElementById('lockedClicksBadge').textContent = worldState.lockedClicksCount || 0;
-  document.getElementById('securityAlertsList').innerHTML = (worldState.alerts && worldState.alerts.length)
-    ? worldState.alerts.map(function(a) { return '<div><b>' + a.time + '</b> — 5 ошибок входа (' + a.role + '), ввод: «' + a.lastTry + '»</div>'; }).join('')
-    : "Тревог пока нет.";
+  const alerts = worldState.alerts || [];
+  document.getElementById('securityAlertsList').innerHTML = alerts.length
+    ? alerts.map(function(a) {
+        const badgeColor = a.ok ? '#4E6E50' : '#8F3329';
+        const statusTxt = a.ok ? 'УСПЕХ' : 'ОШИБКА';
+        return '<div style="background:var(--bg-card); border:1px solid var(--gold-dim); border-radius:6px; padding:5px 8px; font-size:13px;">' +
+          '<span style="background:' + badgeColor + '; color:#FAF4E8; padding:1px 6px; border-radius:999px; font-size:11px;">' + statusTxt + '</span> ' +
+          '<span class="muted">[' + a.time + ']</span> <b>' + a.role + '</b> (' + (a.device || 'Устройство') + ') — ввод: <b>«' + a.lastTry + '»</b>' +
+        '</div>';
+      }).join('')
+    : '<div class="muted">Записей входа пока нет.</div>';
 
   const logs = worldState.activityLog || [];
   document.getElementById('activityLogList').innerHTML = logs.length
@@ -279,5 +341,5 @@ function renderLogsPanel() {
           '<span class="muted">[' + item.time + ']</span> <b>' + item.actor + '</b>: ' + item.action +
         '</div>';
       }).join('')
-    : '<div class="muted">Записей пока нет.</div>';
+    : '<div class="muted">Изменений пока нет.</div>';
 }
