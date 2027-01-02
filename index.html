@@ -6,7 +6,7 @@
   <title>АККО — Нетерильский Бортовой Свиток</title>
   <link rel="icon" type="image/png" href="akko_pin.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <meta name="theme-color" content="#F3EAD8" />
   <script>
     (function() {
@@ -88,7 +88,7 @@
                   <span class="muted">Вращение • зум двумя пальцами</span>
                   <div style="display:flex; gap:5px;">
                     <button class="btn btn-sm" onclick="resetCamera3D()">Сброс</button>
-                    <button class="btn btn-sm btn-gold dm-only" id="btnAdd3DPin" onclick="toggle3DPinMode()">+ Метка 3D</button>
+                    <button class="btn btn-sm btn-gold zone-ed-only" id="btnAdd3DPin" onclick="toggle3DPinMode()">+ Метка 3D</button>
                   </div>
                 </div>
               </div>
@@ -131,7 +131,7 @@
                   <div style="display:flex; gap:4px;">
                     <button class="btn btn-sm" onclick="resetLevelZoom()">100%</button>
                     <button class="btn btn-sm" onclick="openFullscreenMap()">Развернуть</button>
-                    <button class="btn btn-sm btn-gold dm-only" id="btnDrawZone" onclick="toggleDrawZoneMode()">+ Область</button>
+                    <button class="btn btn-sm btn-gold zone-ed-only" id="btnDrawZone" onclick="toggleDrawZoneMode()">+ Область</button>
                   </div>
                 </div>
 
@@ -159,7 +159,11 @@
             <div class="gothic-card">
               <div class="row-between" style="margin-bottom:8px;">
                 <h3 style="font-size:17px;">Характеристики Акко</h3>
-                <button class="btn btn-primary btn-sm" onclick="openAdvanceDayModal()">Завершить день</button>
+                <button class="btn btn-day-end" onclick="openAdvanceDayModal()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                  Завершить день
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
               </div>
 
               <div class="stat-box">
@@ -273,7 +277,7 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 2: МАРШРУТ -->
+      <!-- ВКЛАДКА 2: МАРШРУТ И ТОЧКИ МИРА -->
       <section id="tab-route" class="tab-view hidden">
         <div class="gothic-card">
           <div class="route-layout">
@@ -288,7 +292,7 @@
               </div>
 
               <div class="route-transform-layer" id="routeTransformLayer">
-                <div style="position:relative; width:100%;">
+                <div style="position:relative; width:100%;" id="worldMapInteractiveBox" onclick="handleWorldMapClick(event)">
                   <img src="world_map.png" alt="Карта Фаэруна" style="width:100%; height:auto; display:block;" draggable="false" />
                   <svg viewBox="0 0 1000 725" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
                     <line x1="471" y1="67" x2="188" y2="578" stroke="rgba(36,27,21,0.22)" stroke-width="4" />
@@ -298,6 +302,7 @@
                     <circle cx="188" cy="578" r="6" fill="#8F3329" stroke="#FAF4E8" stroke-width="1.5" />
                     <circle id="svgForecastDot" cx="449" cy="106" r="5" fill="#3D5B70" stroke="#FAF4E8" stroke-width="1.5" />
                   </svg>
+                  <div id="worldPinsLayer"></div>
                   <div id="akkoMapPin" style="position:absolute; left:44.9%; top:14.6%; transform:translate(-50%, -62%); pointer-events:none; text-align:center;">
                     <img src="akko_pin.png" alt="Акко" style="width:40px; height:auto; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.45));" />
                     <div style="background:#8F3329; color:#FAF4E8; border:1px solid var(--gold); font-size:10px; padding:1px 6px; border-radius:999px; white-space:nowrap;" id="pinDayBadge">День 6</div>
@@ -322,10 +327,16 @@
                 <div class="muted" id="forecastResultText" style="margin-top:4px;">→ День 16</div>
               </div>
 
+              <div class="stat-box" style="margin:0;">
+                <div class="row-between" style="margin-bottom:5px;">
+                  <b style="color:var(--crimson);">Точки на карте мира</b>
+                  <button class="btn btn-sm btn-gold" id="btnAddWorldPin" onclick="toggleWorldPinMode()">+ Точка</button>
+                </div>
+                <div id="worldPinsList" style="display:flex; flex-direction:column; gap:4px; max-height:190px; overflow-y:auto;"></div>
+              </div>
+
               <div class="stat-box" style="margin:0; font-size:12px;">
-                <div><b style="color:#8F3329;">━━</b> Пройденный путь</div>
-                <div><b style="color:#3D5B70;">╍╍</b> Прогноз траектории</div>
-                <div class="muted" style="margin-top:6px;">Колёсико — масштаб<br>Зажать колёсико — двигать</div>
+                <div class="muted">Колёсико — масштаб • Тянуть — двигать</div>
                 <button class="btn btn-sm" style="width:100%; margin-top:6px;" onclick="resetRouteZoom()">Сбросить масштаб</button>
               </div>
             </div>
@@ -388,9 +399,16 @@
             </div>
           </div>
 
+          <!-- Гибкая настройка прав доступа Игроков -->
           <div class="stat-box">
-            <b>Ширина колонки целей персонажей: <span id="partyWidthLabel">760 px</span></b>
-            <input type="range" id="partyWidthRange" min="480" max="1250" step="20" value="760" oninput="previewPartyWidth(this.value)" onchange="savePartyWidth(this.value)" />
+            <b style="color:var(--crimson);">Права доступа для аккаунта Игрока</b>
+            <div class="muted" style="margin-bottom:6px;">Включайте и отключайте доступ Игроков к разным разделам сайта</div>
+            <div id="playerPermsGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>
+          </div>
+
+          <div class="stat-box">
+            <b>Ширина колонки целей персонажей: <span id="partyWidthLabel">820 px</span></b>
+            <input type="range" id="partyWidthRange" min="480" max="1250" step="20" value="820" oninput="previewPartyWidth(this.value)" onchange="savePartyWidth(this.value)" />
           </div>
 
           <div class="stat-box">
@@ -417,7 +435,6 @@
 
           <div class="stat-box">
             <b>Резервная копия всей базы Акко</b>
-            <div class="muted">Сохраняет все тексты, метки, логи и загруженные картинки в один файл</div>
             <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
               <button class="btn btn-sm btn-gold" onclick="exportFullBackupJson()">Скачать копию (.json)</button>
               <label class="btn btn-sm" style="margin:0;">
@@ -429,12 +446,11 @@
         </div>
       </section>
 
-      <!-- ВКЛАДКА 6: ОФОРМЛЕНИЕ, ФОН, ТЕКСТУРА ОКОН, ИКОНКИ И ШУТКИ -->
+      <!-- ВКЛАДКА 6: ОФОРМЛЕНИЕ -->
       <section id="tab-design" class="tab-view hidden">
         <div class="gothic-card party-narrow">
           <h3 style="font-size:19px; margin-bottom:10px;">Оформление, текстуры, иконки и шутки</h3>
 
-          <!-- Бесшовный фон страницы с миниатюрой -->
           <div class="stat-box">
             <b>Акварельный бесшовный фон страницы</b>
             <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
@@ -455,7 +471,6 @@
             </div>
           </div>
 
-          <!-- Текстура пергамента на все окна и карточки -->
           <div class="stat-box">
             <b>Лёгкая текстура пергамента на все карточки и окна</b>
             <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
@@ -492,7 +507,6 @@
             </div>
           </div>
 
-          <!-- Форма всплывающих окон с миниатюрой -->
           <div class="stat-box">
             <b>Форма всплывающих окон (PNG без фона)</b>
             <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
@@ -533,31 +547,31 @@
           <div class="row-between" style="margin-bottom:8px;">
             <h3 style="font-size:19px;">Журнал безопасности и изменений</h3>
             <div style="background:var(--bg-box); border:1px solid var(--gold); padding:3px 10px; border-radius:999px; font-size:13px;">
-              Попыток нажать закрытые кнопки: <b style="color:var(--crimson);" id="lockedClicksBadge">0</b>
+              Закрытые кнопки: <b style="color:var(--crimson);" id="lockedClicksBadge">0</b>
             </div>
           </div>
 
           <div class="stat-box">
             <div class="row-between">
-              <b style="color:var(--crimson);">Тревоги (5 неверных попыток входа)</b>
-              <button class="btn btn-sm" onclick="clearAlerts()">Очистить тревоги</button>
+              <b style="color:var(--crimson);">Журнал попыток входа и тревог (роль, время, устройство и ответы)</b>
+              <button class="btn btn-sm" onclick="clearAlerts()">Очистить</button>
             </div>
-            <div id="securityAlertsList" class="muted" style="margin-top:6px;">Тревог пока нет.</div>
+            <div id="securityAlertsList" style="display:flex; flex-direction:column; gap:5px; margin-top:6px; max-height:32vh; overflow-y:auto;"></div>
           </div>
 
           <div class="stat-box">
             <div class="row-between" style="margin-bottom:6px;">
-              <b>История входов, ответов, правок и кликов по закрытым зонам</b>
+              <b>Журнал изменений на сайте</b>
               <button class="btn btn-sm" onclick="clearActivityLog()">Очистить журнал</button>
             </div>
-            <div id="activityLogList" style="display:flex; flex-direction:column; gap:5px; max-height:60vh; overflow-y:auto;"></div>
+            <div id="activityLogList" style="display:flex; flex-direction:column; gap:5px; max-height:48vh; overflow-y:auto;"></div>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ПОЛНОЭКРАННОЕ ОКНО КАРТЫ УРОВНЯ (ОТ ВЕРХА ДО НИЗА) -->
+  <!-- ПОЛНОЭКРАННОЕ ОКНО КАРТЫ УРОВНЯ -->
   <div class="fullscreen-overlay" id="fullscreenMapOverlay" onclick="if(event.target===this) closeFullscreenMap()">
     <div style="width:min(98vw, 1340px); display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; color:#FAF4E8; flex-wrap:wrap; gap:6px;">
       <b id="fsLevelTitle" style="font-family:'Pangolin',cursive; font-size:18px; color:var(--gold);">Уровень</b>
@@ -567,7 +581,7 @@
           <input type="file" accept="image/*" class="hidden" onchange="uploadLevelMapImage(event)" />
         </label>
         <button class="btn btn-sm" onclick="resetLevelZoom()">100%</button>
-        <button class="btn btn-sm btn-gold dm-only" id="btnFsDrawZone" onclick="toggleDrawZoneMode(true)">+ Область</button>
+        <button class="btn btn-sm btn-gold zone-ed-only" id="btnFsDrawZone" onclick="toggleDrawZoneMode(true)">+ Область</button>
         <button class="btn btn-sm btn-primary" onclick="closeFullscreenMap()">Закрыть</button>
       </div>
     </div>
@@ -604,30 +618,30 @@
   <!-- ОКНО ВХОДА -->
   <div class="modal-backdrop open" id="authModal">
     <div class="scroll-modal" id="authScrollModal">
-      <h2 style="font-size:23px; margin:2px 0 6px;">Кто вступает на борт Акко?</h2>
+      <h2 style="font-size:24px; margin:2px 0 6px;">Кто вступает на борт Акко?</h2>
       <div id="lockoutBanner" class="hidden" style="background:#F5D3CF; border:1px solid #B84A3E; padding:8px; margin-bottom:8px; font-size:13px; color:#781D15;">
         <b>Доступ заблокирован на 24 часа!</b><br>Если вы не из нашей кампании, рекомендуем войти в гостевом режиме.
       </div>
       <div class="role-grid" id="roleCardsGrid">
         <div class="role-card" onclick="selectLoginRole('dm')">
-          <div class="role-img-box" id="boxRoleDm"><span style="font-size:32px; color:var(--crimson);">☀</span></div>
+          <div class="role-img-box" id="boxRoleDm"><span style="font-size:36px; color:var(--crimson);">☀</span></div>
           <b style="font-size:15px; color:var(--crimson);">О Великий Мастер</b>
         </div>
         <div class="role-card" onclick="selectLoginRole('admin')">
-          <div class="role-img-box" id="boxRoleAdmin"><span style="font-size:32px; color:var(--crimson);">⚙</span></div>
+          <div class="role-img-box" id="boxRoleAdmin"><span style="font-size:36px; color:var(--crimson);">⚙</span></div>
           <b style="font-size:15px; color:var(--crimson);">Администратор</b>
         </div>
         <div class="role-card" onclick="selectLoginRole('player')">
-          <div class="role-img-box" id="boxRolePlayer"><span style="font-size:26px; color:var(--crimson);">20 / 1</span></div>
+          <div class="role-img-box" id="boxRolePlayer"><span style="font-size:28px; color:var(--crimson);">20 / 1</span></div>
           <b style="font-size:15px; color:var(--crimson);">Игрок</b>
         </div>
         <div class="role-card" onclick="enterAsGuest()">
-          <div class="role-img-box" id="boxRoleGuest"><span style="font-size:30px; color:var(--slate);">👁</span></div>
+          <div class="role-img-box" id="boxRoleGuest"><span style="font-size:34px; color:var(--slate);">👁</span></div>
           <b style="font-size:15px; color:var(--slate);">Гость</b>
         </div>
       </div>
       <div id="authChallengeBox" class="hidden" style="margin-top:12px; text-align:left;">
-        <div id="challengeQuestionText" style="font-size:14px;"></div>
+        <div id="challengeQuestionText" style="font-size:15px;"></div>
         <input type="text" id="challengeInput" placeholder="Введите ответ..." onkeydown="if(event.key==='Enter') submitAuthChallenge()" />
         <div style="display:flex; gap:8px; margin-top:10px;">
           <button class="btn" style="flex:1;" onclick="cancelChallenge()">Назад</button>
@@ -639,8 +653,8 @@
 
   <div class="modal-backdrop" id="cardModal"><div class="scroll-modal" id="cardModalBody"></div></div>
 
-  <script src="data.js?v=3"></script>
-  <script src="render.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="render.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
