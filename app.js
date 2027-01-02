@@ -4,9 +4,30 @@ let lvlTransform = { scale: 1, x: 0, y: 0 };
 let isSavingNow = false;
 let hasLoadedCloud = false;
 
-function canEditWorld() { return currentRole === 'dm' || currentRole === 'admin'; }
-function canEditTasksAndParty() { return currentRole === 'player' || currentRole === 'dm' || currentRole === 'admin'; }
-function getRoleLabel() { return { guest: "Гость", player: "Игрок", dm: "Мастер", admin: "Админ" }[currentRole] || "Гость"; }
+function getDeviceTag() {
+  let tag = localStorage.getItem('akko_device_tag');
+  if (!tag) {
+    const ua = navigator.userAgent || "";
+    const dev = /iPad|Tablet/i.test(ua) ? "Планшет" : (/Mobi|Android|iPhone/i.test(ua) ? "Телефон" : "ПК");
+    const br = /Edg/i.test(ua) ? "Edge" : (/YaBrowser/i.test(ua) ? "Яндекс" : (/OPR|Opera/i.test(ua) ? "Opera" : (/Firefox/i.test(ua) ? "Firefox" : (/Chrome/i.test(ua) ? "Chrome" : (/Safari/i.test(ua) ? "Safari" : "Браузер")))));
+    const num = Math.floor(100 + Math.random() * 900);
+    tag = dev + " • " + br + " #" + num;
+    localStorage.setItem('akko_device_tag', tag);
+  }
+  return tag;
+}
+
+function getPerms() {
+  return Object.assign({ editTasks: true, editPartyGoals: true, manageHeroes: true, uploadAvatars: true, editWorldPins: true, editZones: false, editStats: false }, worldState.playerPermissions || {});
+}
+function canEditWorld() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().editStats); }
+function canEditZones() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().editZones); }
+function canEditTasks() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().editTasks); }
+function canEditPartyGoals() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().editPartyGoals); }
+function canManageHeroes() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().manageHeroes); }
+function canUploadAvatars() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().uploadAvatars); }
+function canEditWorldPins() { return currentRole === 'dm' || currentRole === 'admin' || (currentRole === 'player' && getPerms().editWorldPins); }
+function getRoleLabel() { return ({ guest: "Гость", player: "Игрок", dm: "Мастер", admin: "Админ" }[currentRole] || "Гость") + " (" + getDeviceTag() + ")"; }
 
 function logActivity(actionText) {
   worldState.activityLog = worldState.activityLog || [];
@@ -21,24 +42,25 @@ function logActivity(actionText) {
 function showDmJoke() {
   if (hasLoadedCloud) {
     worldState.lockedClicksCount = (worldState.lockedClicksCount || 0) + 1;
-    logActivity("попытка нажать закрытую кнопку/зону Мастера (всего: " + worldState.lockedClicksCount + ")");
+    logActivity("попытка нажать закрытую кнопку/зону (всего: " + worldState.lockedClicksCount + ")");
     saveToCloud();
   }
   const list = worldState.jokes || [];
-  const j = list.length ? list[Math.floor(Math.random() * list.length)] : { title: "Барьер Мастера", text: "У вас нет доступа для изменения параметров острова.", img: "" };
-  const imgHtml = j.img ? '<img src="' + j.img + '" style="max-width:180px; max-height:110px; object-fit:contain; display:block; margin:6px auto; border-radius:6px;" />' : '';
-  openCardModal('<div style="font-size:11px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:20px; margin:4px 0 6px;">' + j.title + '</h3>' + imgHtml + '<p style="font-size:14px;">' + j.text + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял</button>');
+  const j = list.length ? list[Math.floor(Math.random() * list.length)] : { title: "Барьер Мастера", text: "У вас нет доступа для изменения этого раздела.", img: "" };
+  const imgHtml = j.img ? '<img src="' + j.img + '" style="max-width:190px; max-height:120px; object-fit:contain; display:block; margin:6px auto; border-radius:6px;" />' : '';
+  openCardModal('<div style="font-size:11px; color:var(--gold);">БОЖЕСТВЕННЫЙ БАРЬЕР</div><h3 style="font-size:21px; margin:4px 0 6px;">' + j.title + '</h3>' + imgHtml + '<p style="font-size:14px;">' + j.text + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Понял</button>');
 }
 
 function mergeCloudData(data) {
   if (!data || !data.stats) return;
   const localAp = worldState.appearance || {};
   worldState = Object.assign({}, worldState, data);
+  worldState.playerPermissions = Object.assign({ editTasks: true, editPartyGoals: true, manageHeroes: true, uploadAvatars: true, editWorldPins: true, editZones: false, editStats: false }, data.playerPermissions || {});
   worldState.appearance = Object.assign({ customBg: "", bgScale: 500, customBlueprint: "", modalFrame: "", cardTex: "", cardTexSize: 320, cardTexOpacity: 0.18, cardTexTone: "none", levelImages: {}, icons: {} }, localAp, data.appearance || {});
   worldState.appearance.icons = Object.assign({}, localAp.icons || {}, (data.appearance && data.appearance.icons) || {});
   worldState.appearance.levelImages = Object.assign({}, localAp.levelImages || {}, (data.appearance && data.appearance.levelImages) || {});
   worldState.security = Object.assign({}, worldState.security, data.security || {});
-  ['alerts','activityLog','zones','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
+  ['alerts','activityLog','zones','worldPins','residents','npcs','effects','boardTasks','globalTasks','dailyLog'].forEach(function(k) {
     worldState[k] = data[k] || worldState[k] || [];
   });
   worldState.jokes = (data.jokes && data.jokes.length) ? data.jokes : worldState.jokes;
@@ -52,23 +74,16 @@ async function loadFromCloud() {
     const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if (data && data.stats) {
-      mergeCloudData(data);
-    }
+    if (data && data.stats) mergeCloudData(data);
     hasLoadedCloud = true;
     setSyncStatus(true, "Акко синхронизирован");
-  } catch (e) {
-    setSyncStatus(false, "Офлайн-режим (запись заблокирована до синхронизации)");
-  }
+  } catch (e) { setSyncStatus(false, "Офлайн-режим (запись на паузе)"); }
   applyAppearance();
   renderAll();
 }
 
 async function saveToCloud() {
-  if (!hasLoadedCloud) {
-    setSyncStatus(false, "Сначала дождитесь загрузки из облака!");
-    return;
-  }
+  if (!hasLoadedCloud) { setSyncStatus(false, "Ожидание синхронизации..."); return; }
   isSavingNow = true;
   setSyncStatus(true, "Сохранение...");
   try {
@@ -106,7 +121,7 @@ setInterval(async function() {
 
 function applyAppearance() {
   const ap = worldState.appearance || {};
-  document.documentElement.style.setProperty('--party-width', (worldState.partyWidth || 760) + 'px');
+  document.documentElement.style.setProperty('--party-width', (worldState.partyWidth || 820) + 'px');
   document.body.style.backgroundImage = ap.customBg ? "url('" + ap.customBg + "')" : "url('bg_watercolor.png')";
   document.body.style.backgroundSize = (ap.bgScale || 500) + "px auto";
 
@@ -127,10 +142,10 @@ function applyAppearance() {
 
   const ic = ap.icons || {};
   const roleMap = [
-    { box: 'boxRoleDm', key: 'role_dm', fallback: '<span style="font-size:32px; color:var(--crimson);">☀</span>' },
-    { box: 'boxRoleAdmin', key: 'role_admin', fallback: '<span style="font-size:32px; color:var(--crimson);">⚙</span>' },
-    { box: 'boxRolePlayer', key: 'role_player', fallback: '<span style="font-size:26px; color:var(--crimson);">20 / 1</span>' },
-    { box: 'boxRoleGuest', key: 'role_guest', fallback: '<span style="font-size:30px; color:var(--slate);">👁</span>' }
+    { box: 'boxRoleDm', key: 'role_dm', fallback: '<span style="font-size:36px; color:var(--crimson);">☀</span>' },
+    { box: 'boxRoleAdmin', key: 'role_admin', fallback: '<span style="font-size:36px; color:var(--crimson);">⚙</span>' },
+    { box: 'boxRolePlayer', key: 'role_player', fallback: '<span style="font-size:28px; color:var(--crimson);">20 / 1</span>' },
+    { box: 'boxRoleGuest', key: 'role_guest', fallback: '<span style="font-size:34px; color:var(--slate);">👁</span>' }
   ];
   roleMap.forEach(function(r) {
     const el = document.getElementById(r.box);
@@ -164,12 +179,20 @@ function compressImageFile(file, maxDim, quality, callback) {
   reader.readAsDataURL(file);
 }
 
+async function togglePlayerPerm(key, val) {
+  if (currentRole !== 'admin') return;
+  worldState.playerPermissions = getPerms();
+  worldState.playerPermissions[key] = val;
+  logActivity("право Игрока «" + key + "» → " + (val ? "РАЗРЕШЕНО" : "ЗАКРЫТО"));
+  renderAll(); await saveToCloud();
+}
+
 function previewPartyWidth(v) { document.getElementById('partyWidthLabel').textContent = v + " px"; document.documentElement.style.setProperty('--party-width', v + 'px'); }
-async function savePartyWidth(v) { if (currentRole === 'admin') { worldState.partyWidth = Number(v); logActivity("изменена ширина целей персонажей: " + v + "px"); await saveToCloud(); } }
+async function savePartyWidth(v) { if (currentRole === 'admin') { worldState.partyWidth = Number(v); await saveToCloud(); } }
 
 function uploadSeamlessBg(e) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 550, 0.78, async function(d) { worldState.appearance.customBg = d; applyAppearance(); renderDesignPanel(); logActivity("обновлён бесшовный фон страницы"); await saveToCloud(); });
+  compressImageFile(file, 550, 0.78, async function(d) { worldState.appearance.customBg = d; applyAppearance(); renderDesignPanel(); await saveToCloud(); });
 }
 async function resetSeamlessBg() { if (currentRole === 'admin') { worldState.appearance.customBg = ""; applyAppearance(); renderDesignPanel(); await saveToCloud(); } }
 function previewBgScale(v) { document.getElementById('bgScaleLabel').textContent = v + " px"; document.body.style.backgroundSize = v + "px auto"; }
@@ -177,7 +200,7 @@ async function saveBgScale(v) { if (currentRole === 'admin') { worldState.appear
 
 function uploadCardTexture(e) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 450, 0.75, async function(d) { worldState.appearance.cardTex = d; applyAppearance(); renderDesignPanel(); logActivity("обновлена текстура пергамента окон"); await saveToCloud(); });
+  compressImageFile(file, 450, 0.75, async function(d) { worldState.appearance.cardTex = d; applyAppearance(); renderDesignPanel(); await saveToCloud(); });
 }
 async function resetCardTexture() { if (currentRole === 'admin') { worldState.appearance.cardTex = ""; applyAppearance(); renderDesignPanel(); await saveToCloud(); } }
 function previewCardTexStyle() {
@@ -200,11 +223,11 @@ async function saveCardTexStyle() {
 
 function uploadBlueprintFile(e) {
   const file = e.target.files[0]; if (!file || !canEditWorld()) return;
-  compressImageFile(file, 1200, 0.85, async function(d) { worldState.appearance.customBlueprint = d; applyAppearance(); logActivity("обновлён чертёж Акко"); await saveToCloud(); });
+  compressImageFile(file, 1200, 0.85, async function(d) { worldState.appearance.customBlueprint = d; applyAppearance(); await saveToCloud(); });
 }
 function uploadModalFrame(e) {
   const file = e.target.files[0]; if (!file || currentRole !== 'admin') return;
-  compressImageFile(file, 800, 0.85, async function(d) { worldState.appearance.modalFrame = d; applyAppearance(); renderDesignPanel(); logActivity("загружена PNG-рамка всплывающих окон"); await saveToCloud(); });
+  compressImageFile(file, 800, 0.85, async function(d) { worldState.appearance.modalFrame = d; applyAppearance(); renderDesignPanel(); await saveToCloud(); });
 }
 async function resetModalFrame() { if (currentRole === 'admin') { worldState.appearance.modalFrame = ""; applyAppearance(); renderDesignPanel(); await saveToCloud(); } }
 
@@ -214,8 +237,8 @@ function uploadCustomIcon(e, key) {
 }
 async function clearCustomIcon(key) { if (currentRole === 'admin') { delete worldState.appearance.icons[key]; applyAppearance(); renderAll(); await saveToCloud(); } }
 function uploadHeroAvatar(e, hi) {
-  const file = e.target.files[0]; if (!file || !canEditTasksAndParty()) return;
-  compressImageFile(file, 220, 0.82, async function(d) { worldState.party[hi].avatar = d; renderParty(); logActivity("обновлён аватар персонажа: " + worldState.party[hi].hero); await saveToCloud(); });
+  const file = e.target.files[0]; if (!file || !canUploadAvatars()) return;
+  compressImageFile(file, 360, 0.85, async function(d) { worldState.party[hi].avatar = d; renderParty(); logActivity("обновлён аватар: " + worldState.party[hi].hero); await saveToCloud(); });
 }
 function addJokeModal() {
   if (currentRole !== 'admin') return;
@@ -278,7 +301,6 @@ function enterAsGuest() {
   renderAll();
 }
 
-
 function selectLoginRole(role) {
   if (checkLockout()) return showD20Result(1, "Вход заблокирован на 24 часа", "Вы исчерпали 5 попыток. Доступен только режим Гостя.");
   selectedChallengeRole = role;
@@ -287,7 +309,7 @@ function selectLoginRole(role) {
   const inp = document.getElementById('challengeInput'); inp.value = '';
   if (role === 'admin') { activeChallengeItem = null; document.getElementById('challengeQuestionText').textContent = "Введите 4-значный PIN Администратора:"; }
   else { activeChallengeItem = pickRandomQuestion(role); document.getElementById('challengeQuestionText').textContent = activeChallengeItem.q; }
-  setTimeout(function() { inp.focus(); }, 80);
+  setTimeout(function() { inp.focus(); }, 60);
 }
 
 function cancelChallenge() {
@@ -296,7 +318,7 @@ function cancelChallenge() {
   document.getElementById('authChallengeBox').classList.add('hidden');
 }
 
-async function submitAuthChallenge() {
+function submitAuthChallenge() {
   if (checkLockout()) return;
   const raw = document.getElementById('challengeInput').value.trim();
   if (!raw) return;
@@ -330,30 +352,39 @@ async function submitAuthChallenge() {
   }
 
   const targetName = { player: "Игрок", dm: "Великий Мастер", admin: "Администратор" }[selectedChallengeRole] || selectedChallengeRole;
-  const shownInput = selectedChallengeRole === 'admin' ? "****" : raw;
+  const devTag = getDeviceTag();
+  const loggedAnswer = selectedChallengeRole === 'admin' ? (ok ? "**** (верный PIN)" : raw) : raw;
+
+  worldState.alerts = worldState.alerts || [];
+  worldState.alerts.unshift({
+    time: new Date().toLocaleString('ru-RU'),
+    role: targetName,
+    device: devTag,
+    lastTry: loggedAnswer,
+    ok: ok
+  });
+  if (worldState.alerts.length > 150) worldState.alerts.length = 150;
 
   if (ok) {
     localStorage.setItem('akko_fails', '0');
     currentRole = selectedChallengeRole;
     localStorage.setItem('akko_role', currentRole);
     document.getElementById('authModal').classList.remove('open');
-    logActivity("успешный вход как " + targetName + " (ответ: «" + shownInput + "»)");
-    renderAll(); await saveToCloud();
     showD20Result(20, "Критический успех!", typoNote || "Добро пожаловать на борт Акко.");
+    renderAll();
+    saveToCloud();
   } else {
     const fails = Number(localStorage.getItem('akko_fails') || 0) + 1;
     localStorage.setItem('akko_fails', String(fails));
-    logActivity("неудачная попытка входа на роль " + targetName + " (ввод: «" + raw + "», ошибка " + fails + "/5)");
     if (fails >= 5) {
       localStorage.setItem('akko_lock_until', String(Date.now() + 86400000));
       checkLockout(); cancelChallenge();
-      worldState.alerts.unshift({ time: new Date().toLocaleString('ru-RU'), role: targetName, lastTry: raw });
-      await saveToCloud();
       showD20Result(1, "5 неудачных попыток!", "Если вы не из нашей кампании, рекомендуем войти в гостевом режиме. Вход закрыт на 24 часа.");
     } else {
-      await saveToCloud();
       showD20Result(1, "Критическая неудача!", "Ответ неверный. Осталось попыток: " + (5 - fails) + ".");
     }
+    renderLogsPanel();
+    saveToCloud();
   }
 }
 
@@ -362,9 +393,9 @@ function showD20Result(num, title, subtitle) {
   const customDice = num === 20 ? ic.dice_20 : ic.dice_1;
   const color = num === 20 ? '#4E6E50' : '#8F3329';
   const diceHtml = customDice
-    ? '<img src="' + customDice + '" style="width:96px; height:96px; object-fit:contain; margin:4px auto; display:block;" />'
-    : '<svg width="96" height="96" viewBox="0 0 110 110" style="margin:4px auto;"><polygon points="55,10 95,33 95,77 55,100 15,77 15,33" fill="' + color + '" stroke="#B08238" stroke-width="2.2"/><text x="55" y="64" text-anchor="middle" fill="#FAF4E8" font-family="Pangolin, cursive" font-size="28">' + num + '</text></svg>';
-  openCardModal('<div style="font-size:11px; color:var(--gold);">ПРОВЕРКА ДОСТУПА</div><h3 style="font-size:22px; margin:4px 0 8px;">' + title + '</h3>' + diceHtml + '<p style="font-size:14px;">' + subtitle + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Продолжить</button>');
+    ? '<div class="dice-circle-frame"><img src="' + customDice + '" alt="" /></div>'
+    : '<div class="dice-circle-frame"><svg width="104" height="104" viewBox="0 0 110 110"><polygon points="55,10 95,33 95,77 55,100 15,77 15,33" fill="' + color + '" stroke="#B08238" stroke-width="2.2"/><text x="55" y="64" text-anchor="middle" fill="#FAF4E8" font-family="Pangolin, cursive" font-size="28">' + num + '</text></svg></div>';
+  openCardModal('<div style="font-size:11px; color:var(--gold);">ПРОВЕРКА ДОСТУПА</div><h3 style="font-size:23px; margin:4px 0 6px;">' + title + '</h3>' + diceHtml + '<p style="font-size:15px;">' + subtitle + '</p><button class="btn btn-primary" style="width:100%;" onclick="closeCardModal()">Продолжить</button>');
 }
 
 function setVisualMode(mode) {
@@ -423,14 +454,41 @@ function selectLevel(idx) {
   document.getElementById('fsLevelTitle').textContent = lvl.name;
   document.getElementById('fsLevelImg').src = customMapSrc;
 
+  const canZ = canEditZones();
+  const canW = canEditWorld();
   const placesHtml = (lvl.places || []).map(function(pl, pIdx) {
-    return '<div class="stat-box" style="margin:0; padding:6px 8px;"><div class="row-between"><b class="inline-edit" onclick="editLevelPlace(' + idx + ',' + pIdx + ')">' + pl.name + '</b>' + (canEditWorld() ? '<button class="btn btn-sm" onclick="deleteLevelPlace(' + idx + ',' + pIdx + ')">✕</button>' : '') + '</div><div class="muted inline-edit" onclick="editLevelPlace(' + idx + ',' + pIdx + ')">' + pl.desc + '</div></div>';
+    const linkedZone = (worldState.zones || []).find(function(z) { return z.placeRef === idx + "_" + pIdx; });
+    const areaBtn = canZ
+      ? '<button class="btn btn-sm ' + (linkedZone ? 'btn-gold' : '') + '" title="Отметить область на карте" onclick="bindZoneToPlace(' + idx + ',' + pIdx + ')">' + (linkedZone ? '✎ Область' : '+ Область') + '</button>'
+      : '';
+    const delBtn = canW ? '<button class="btn btn-sm" onclick="deleteLevelPlace(' + idx + ',' + pIdx + ')">✕</button>' : '';
+    return '<div class="stat-box" style="margin:0; padding:6px 8px;">' +
+      '<div class="row-between">' +
+        '<b class="inline-edit" onclick="editLevelPlace(' + idx + ',' + pIdx + ')">' + pl.name + '</b>' +
+        '<div style="display:flex; gap:4px;">' + areaBtn + delBtn + '</div>' +
+      '</div>' +
+      '<div class="muted inline-edit" onclick="editLevelPlace(' + idx + ',' + pIdx + ')">' + pl.desc + '</div>' +
+    '</div>';
   }).join('');
 
   document.getElementById('levelPlacesList').innerHTML = placesHtml;
   const fsPl = document.getElementById('fsPlacesList');
   if (fsPl) fsPl.innerHTML = placesHtml || '<div class="muted">Нет мест</div>';
   renderZones();
+}
+
+function bindZoneToPlace(lIdx, pIdx) {
+  if (!canEditZones()) return showDmJoke();
+  const pl = worldState.levels[lIdx].places[pIdx];
+  if (!pl) return;
+  selectLevel(lIdx);
+  const existing = (worldState.zones || []).find(function(z) { return z.placeRef === lIdx + "_" + pIdx; });
+  if (existing) {
+    toggleDrawZoneMode(false, existing.id);
+  } else {
+    pendingPlaceBind = { level: lIdx, pIdx: pIdx, title: pl.name, desc: pl.desc };
+    toggleDrawZoneMode(false, null);
+  }
 }
 
 function uploadLevelMapImage(e) {
@@ -440,7 +498,7 @@ function uploadLevelMapImage(e) {
     worldState.appearance.levelImages = worldState.appearance.levelImages || {};
     worldState.appearance.levelImages[currentLevelIdx] = dataUrl;
     selectLevel(currentLevelIdx);
-    logActivity("заменена картинка уровня " + currentLevelIdx + " (метки и области сохранены)");
+    logActivity("заменена картинка уровня " + currentLevelIdx);
     await saveToCloud();
   });
 }
@@ -477,9 +535,10 @@ async function deleteLevelPlace(lIdx, pIdx) {
   selectLevel(lIdx); await saveToCloud();
 }
 function toggleDrawZoneMode(isFullscreen, existingZoneId) {
-  if (!canEditWorld()) return showDmJoke();
+  if (!canEditZones()) return showDmJoke();
   drawingZoneMode = !drawingZoneMode;
   redrawZoneId = existingZoneId || null;
+  if (!drawingZoneMode) pendingPlaceBind = null;
   currentPolygonPoints = [];
   const label = drawingZoneMode ? "Обведите область..." : "+ Область";
   document.getElementById('btnDrawZone').textContent = label;
@@ -504,7 +563,23 @@ function toggleDrawZoneMode(isFullscreen, existingZoneId) {
         if (redrawZoneId) {
           const z = worldState.zones.find(function(x) { return x.id === redrawZoneId; });
           if (z) { z.points = currentPolygonPoints; z.level = currentLevelIdx; logActivity("перерисована область «" + z.title + "»"); }
-          redrawZoneId = null; currentPolygonPoints = []; renderZones(); await saveToCloud();
+          redrawZoneId = null; currentPolygonPoints = []; selectLevel(currentLevelIdx); await saveToCloud();
+        } else if (pendingPlaceBind) {
+          const pb = pendingPlaceBind;
+          pendingPlaceBind = null;
+          worldState.zones.push({
+            id: "z_" + Date.now(),
+            mode: "2d",
+            level: pb.level,
+            placeRef: pb.level + "_" + pb.pIdx,
+            points: currentPolygonPoints,
+            type: "place",
+            title: pb.title,
+            desc: pb.desc,
+            secret: false
+          });
+          logActivity("отмечена область для места «" + pb.title + "»");
+          currentPolygonPoints = []; selectLevel(currentLevelIdx); await saveToCloud();
         } else {
           openNewZoneForm('2d', { level: currentLevelIdx, points: currentPolygonPoints });
         }
@@ -515,7 +590,7 @@ function toggleDrawZoneMode(isFullscreen, existingZoneId) {
 }
 
 function toggle3DPinMode() {
-  if (!canEditWorld()) return showDmJoke();
+  if (!canEditZones()) return showDmJoke();
   addingPinMode = !addingPinMode;
   document.getElementById('btnAdd3DPin').textContent = addingPinMode ? "Кликните по горе" : "+ Метка 3D";
 }
@@ -540,7 +615,7 @@ async function saveNewZone() {
 }
 
 function editZoneModal(id) {
-  if (!canEditWorld()) return showDmJoke();
+  if (!canEditZones()) return showDmJoke();
   const z = worldState.zones.find(function(x) { return x.id === id; });
   if (!z) return;
   openCardModal('<h3 style="font-size:19px;">Редактировать отметку</h3><div style="text-align:left;"><select id="ezType"><option value="place"' + (z.type==='place'?' selected':'') + '>Место / объект</option><option value="hole"' + (z.type==='hole'?' selected':'') + '>Дыра / пролом</option><option value="rubble"' + (z.type==='rubble'?' selected':'') + '>Завал / обрушение</option><option value="danger"' + (z.type==='danger'?' selected':'') + '>Опасная зона</option></select><input type="text" id="ezTitle" value="' + z.title + '" /><textarea id="ezDesc" rows="2">' + (z.desc || '') + '</textarea><label style="display:flex; gap:6px; margin-top:6px;"><input type="checkbox" id="ezSecret" style="width:auto;"' + (z.secret?' checked':'') + ' /> Скрыть от игроков</label>' + (z.mode === '2d' ? '<button class="btn btn-gold btn-sm" style="width:100%; margin-top:8px;" onclick="closeCardModal(); setVisualMode(\'lvl\'); selectLevel(' + z.level + '); toggleDrawZoneMode(false, \'' + z.id + '\');">Перерисовать область</button>' : '') + '</div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitEditZone(\'' + z.id + '\')">Сохранить</button></div>');
@@ -571,9 +646,10 @@ function renderZones() {
     b.onclick = function(e) { e.stopPropagation(); showZoneDetails(z.id); }; mv.appendChild(b);
   });
 
+  const canZ = canEditZones();
   function buildZoneCard(z) {
     const c = cols[z.type] || cols.place;
-    return '<div class="stat-box" style="margin:0; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;" onclick="jumpToZone(\'' + z.id + '\')"><div><b>[' + c.tag + '] ' + z.title + '</b><div class="muted">' + (z.mode === '3d' ? '3D-модель' : (worldState.levels[z.level]?.name || '')) + (z.desc ? ' • ' + z.desc : '') + '</div></div>' + (canEditWorld() ? '<div style="display:flex; gap:4px;"><button class="btn btn-sm" onclick="event.stopPropagation(); editZoneModal(\'' + z.id + '\')">✎</button><button class="btn btn-sm" onclick="event.stopPropagation(); deleteZone(\'' + z.id + '\')">✕</button></div>' : '') + '</div>';
+    return '<div class="stat-box" style="margin:0; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;" onclick="jumpToZone(\'' + z.id + '\')"><div><b>[' + c.tag + '] ' + z.title + '</b><div class="muted">' + (z.mode === '3d' ? '3D-модель' : (worldState.levels[z.level]?.name || '')) + (z.desc ? ' • ' + z.desc : '') + '</div></div>' + (canZ ? '<div style="display:flex; gap:4px;"><button class="btn btn-sm" onclick="event.stopPropagation(); editZoneModal(\'' + z.id + '\')">✎</button><button class="btn btn-sm" onclick="event.stopPropagation(); deleteZone(\'' + z.id + '\')">✕</button></div>' : '') + '</div>';
   }
   document.getElementById('zonesListContainer').innerHTML = visible.length ? visible.map(buildZoneCard).join('') : '<div class="muted">Отмеченных мест, проломов и завалов пока нет.</div>';
   const fsZ = document.getElementById('fsZonesList');
@@ -588,11 +664,60 @@ function jumpToZone(id) {
 }
 function showZoneDetails(id) {
   const z = worldState.zones.find(function(x) { return x.id === id; });
-  if (z) openCardModal('<h3 style="font-size:20px;">' + z.title + '</h3><p style="font-size:14px;">' + (z.desc || 'Без описания') + '</p><div style="display:flex; gap:8px;">' + (canEditWorld() ? '<button class="btn" style="flex:1;" onclick="closeCardModal(); editZoneModal(\'' + z.id + '\')">✎ Изменить</button>' : '') + '<button class="btn btn-primary" style="flex:1;" onclick="closeCardModal()">Закрыть</button></div>');
+  if (z) openCardModal('<h3 style="font-size:20px;">' + z.title + '</h3><p style="font-size:14px;">' + (z.desc || 'Без описания') + '</p><div style="display:flex; gap:8px;">' + (canEditZones() ? '<button class="btn" style="flex:1;" onclick="closeCardModal(); editZoneModal(\'' + z.id + '\')">✎ Изменить</button>' : '') + '<button class="btn btn-primary" style="flex:1;" onclick="closeCardModal()">Закрыть</button></div>');
 }
-async function deleteZone(id) { if (!canEditWorld()) return showDmJoke(); worldState.zones = worldState.zones.filter(function(z) { return z.id !== id; }); logActivity("удалена отметка с карты"); renderZones(); await saveToCloud(); }
+async function deleteZone(id) { if (!canEditZones()) return showDmJoke(); worldState.zones = worldState.zones.filter(function(z) { return z.id !== id; }); logActivity("удалена отметка с карты"); selectLevel(currentLevelIdx); await saveToCloud(); }
 
-// --- КОНСТРУКТОР МАГИЧЕСКИХ КАМНЕЙ (НАБОР, ЦВЕТ, ПОРЯДОК) ---
+// --- ТОЧКИ НА КАРТЕ МИРА (ДЛЯ ВСЕХ КРОМЕ ГОСТЯ) ---
+function toggleWorldPinMode() {
+  if (!canEditWorldPins()) return showDmJoke();
+  addingWorldPinMode = !addingWorldPinMode;
+  document.getElementById('btnAddWorldPin').textContent = addingWorldPinMode ? "Кликните по карте..." : "+ Точка";
+}
+function handleWorldMapClick(e) {
+  if (!addingWorldPinMode) return;
+  const box = document.getElementById('worldMapInteractiveBox');
+  const rect = box.getBoundingClientRect();
+  const x = (((e.clientX - rect.left) / rect.width) * 100).toFixed(2);
+  const y = (((e.clientY - rect.top) / rect.height) * 100).toFixed(2);
+  addingWorldPinMode = false;
+  document.getElementById('btnAddWorldPin').textContent = "+ Точка";
+  window._pendingWorldPin = { x: x, y: y };
+  openCardModal('<h3 style="font-size:19px;">Новая точка на карте мира</h3><div style="text-align:left;"><input type="text" id="wpTitle" placeholder="Название места / события..." /><select id="wpColor"><option value="#8F3329">Цвет: Алый (опасность / цель)</option><option value="#3D5B70">Цвет: Лазурный (город / союзники)</option><option value="#4E6E50">Цвет: Изумрудный (лагерь / ресурс)</option><option value="#B08238">Цвет: Золотой (тайник / артефакт)</option></select><textarea id="wpDesc" rows="3" placeholder="Описание..."></textarea></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNewWorldPin()">Сохранить</button></div>');
+}
+async function saveNewWorldPin() {
+  const p = window._pendingWorldPin; if (!p) return;
+  const title = document.getElementById('wpTitle').value.trim() || "Точка на карте";
+  worldState.worldPins = worldState.worldPins || [];
+  worldState.worldPins.push({ id: "wp_" + Date.now(), x: p.x, y: p.y, title: title, color: document.getElementById('wpColor').value, desc: document.getElementById('wpDesc').value.trim() });
+  logActivity("поставлена точка на карте мира: «" + title + "»");
+  closeCardModal(); renderWorldPins(); await saveToCloud();
+}
+function showWorldPinDetails(i) {
+  const p = worldState.worldPins[i]; if (!p) return;
+  openCardModal('<h3 style="font-size:20px;">' + p.title + '</h3><p style="font-size:14px;">' + (p.desc || 'Без описания') + '</p><div style="display:flex; gap:8px;">' + (canEditWorldPins() ? '<button class="btn" style="flex:1;" onclick="closeCardModal(); editWorldPinModal(' + i + ')">✎ Изменить</button>' : '') + '<button class="btn btn-primary" style="flex:1;" onclick="closeCardModal()">Закрыть</button></div>');
+}
+function editWorldPinModal(i) {
+  if (!canEditWorldPins()) return showDmJoke();
+  const p = worldState.worldPins[i];
+  openCardModal('<h3 style="font-size:19px;">Редактировать точку</h3><div style="text-align:left;"><input type="text" id="ewpTitle" value="' + p.title + '" /><select id="ewpColor"><option value="#8F3329"' + (p.color==='#8F3329'?' selected':'') + '>Алый</option><option value="#3D5B70"' + (p.color==='#3D5B70'?' selected':'') + '>Лазурный</option><option value="#4E6E50"' + (p.color==='#4E6E50'?' selected':'') + '>Изумрудный</option><option value="#B08238"' + (p.color==='#B08238'?' selected':'') + '>Золотой</option></select><textarea id="ewpDesc" rows="3">' + (p.desc || '') + '</textarea></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitWorldPin(' + i + ')">Сохранить</button></div>');
+}
+async function commitWorldPin(i) {
+  const p = worldState.worldPins[i];
+  p.title = document.getElementById('ewpTitle').value.trim() || p.title;
+  p.color = document.getElementById('ewpColor').value;
+  p.desc = document.getElementById('ewpDesc').value.trim();
+  logActivity("изменена точка на карте мира: «" + p.title + "»");
+  closeCardModal(); renderWorldPins(); await saveToCloud();
+}
+async function deleteWorldPin(i) {
+  if (!canEditWorldPins()) return showDmJoke();
+  const old = worldState.worldPins[i]?.title || "";
+  worldState.worldPins.splice(i, 1);
+  logActivity("удалена точка на карте мира: «" + old + "»");
+  renderWorldPins(); await saveToCloud();
+}
+
 function openGemsEditorModal() {
   if (!canEditWorld()) return showDmJoke();
   const rows = (worldState.gems || []).map(function(g, i) {
@@ -606,96 +731,42 @@ function openGemsEditorModal() {
   }).join('');
   openCardModal('<h3 style="font-size:19px;">Магические камни пульта</h3><div style="text-align:left; margin:8px 0;">' + rows + '</div>' +
     '<div style="border-top:1px solid var(--gold-dim); padding-top:8px; text-align:left;">' +
-      '<input type="text" id="newGemName" placeholder="Название камня (напр. Аметист)..." />' +
-      '<select id="newGemColor"><option value="diamond">Цвет: Алмаз (голубой)</option><option value="garnet">Цвет: Гранат (бордовый)</option><option value="topaz">Цвет: Топаз (янтарный)</option><option value="emerald">Цвет: Изумруд (зелёный)</option><option value="sapphire">Цвет: Сапфир (синий)</option><option value="amethyst">Цвет: Аметист (фиолетовый)</option></select>' +
+      '<input type="text" id="newGemName" placeholder="Название камня..." />' +
+      '<select id="newGemColor"><option value="diamond">Алмаз (голубой)</option><option value="garnet">Гранат (бордовый)</option><option value="topaz">Топаз (янтарный)</option><option value="emerald">Изумруд (зелёный)</option><option value="sapphire">Сапфир (синий)</option><option value="amethyst">Аметист (фиолетовый)</option></select>' +
       '<button class="btn btn-gold btn-sm" style="width:100%; margin-top:6px;" onclick="addGemItem()">+ Добавить камень</button>' +
     '</div>' +
     '<button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="closeCardModal()">Готово</button>');
 }
-async function moveGem(i, dir) {
-  const ni = i + dir;
-  if (ni < 0 || ni >= worldState.gems.length) return;
-  const tmp = worldState.gems[i]; worldState.gems[i] = worldState.gems[ni]; worldState.gems[ni] = tmp;
-  openGemsEditorModal(); renderStats(); await saveToCloud();
-}
+async function moveGem(i, dir) { const ni = i + dir; if (ni < 0 || ni >= worldState.gems.length) return; const tmp = worldState.gems[i]; worldState.gems[i] = worldState.gems[ni]; worldState.gems[ni] = tmp; openGemsEditorModal(); renderStats(); await saveToCloud(); }
 async function deleteGemItem(i) { worldState.gems.splice(i, 1); openGemsEditorModal(); renderStats(); await saveToCloud(); }
-async function addGemItem() {
-  const name = document.getElementById('newGemName').value.trim(); if (!name) return;
-  const color = document.getElementById('newGemColor').value;
-  worldState.gems.push({ id: "g_" + Date.now(), name: name, color: color, active: false });
-  logActivity("добавлен магический камень «" + name + "»");
-  openGemsEditorModal(); renderStats(); await saveToCloud();
-}
+async function addGemItem() { const name = document.getElementById('newGemName').value.trim(); if (!name) return; worldState.gems.push({ id: "g_" + Date.now(), name: name, color: document.getElementById('newGemColor').value, active: false }); openGemsEditorModal(); renderStats(); await saveToCloud(); }
 
-function editThresholdModal(idx) {
-  if (!canEditWorld()) return showDmJoke();
-  const th = worldState.stats.structThresholds[idx];
-  openCardModal('<h3 style="font-size:19px;">Порог структуры</h3><input type="text" id="thRange" value="' + th.range + '" /><input type="text" id="thEff" value="' + th.effect + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveThreshold(' + idx + ')">Сохранить</button></div>');
-}
+function editThresholdModal(idx) { if (!canEditWorld()) return showDmJoke(); const th = worldState.stats.structThresholds[idx]; openCardModal('<h3 style="font-size:19px;">Порог структуры</h3><input type="text" id="thRange" value="' + th.range + '" /><input type="text" id="thEff" value="' + th.effect + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveThreshold(' + idx + ')">Сохранить</button></div>'); }
 async function saveThreshold(idx) { worldState.stats.structThresholds[idx] = { range: document.getElementById('thRange').value.trim(), effect: document.getElementById('thEff').value.trim() }; closeCardModal(); renderStats(); await saveToCloud(); }
 
-function editLogRowModal(idx) {
-  if (!canEditWorld()) return showDmJoke();
-  const r = worldState.dailyLog[idx];
-  openCardModal('<h3 style="font-size:19px;">День ' + r.day + '</h3><div style="text-align:left;"><label class="muted">Структура:</label><input type="text" id="lgS" value="' + r.struct + '" /><label class="muted">Энергия:</label><input type="text" id="lgE" value="' + r.energy + '" /><label class="muted">Пища:</label><input type="text" id="lgF" value="' + r.food + '" /><label class="muted">Вода:</label><input type="text" id="lgW" value="' + r.water + '" /><label class="muted">Цреке:</label><input type="text" id="lgT" value="' + r.tsreke + '" /></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveLogRow(' + idx + ')">Сохранить</button></div>');
-}
-async function saveLogRow(idx) {
-  Object.assign(worldState.dailyLog[idx], { struct: document.getElementById('lgS').value.trim(), energy: document.getElementById('lgE').value.trim(), food: document.getElementById('lgF').value.trim(), water: document.getElementById('lgW').value.trim(), tsreke: document.getElementById('lgT').value.trim() });
-  closeCardModal(); renderStats(); await saveToCloud();
-}
-async function addLogRowModal() {
-  if (!canEditWorld()) return showDmJoke();
-  const nextD = (worldState.dailyLog.length ? Math.max.apply(null, worldState.dailyLog.map(function(x) { return Number(x.day); })) : 0) + 1;
-  worldState.dailyLog.push({ day: nextD, struct: "", energy: "", food: "", water: "", tsreke: "" });
-  renderStats(); await saveToCloud();
-}
+function editLogRowModal(idx) { if (!canEditWorld()) return showDmJoke(); const r = worldState.dailyLog[idx]; openCardModal('<h3 style="font-size:19px;">День ' + r.day + '</h3><div style="text-align:left;"><label class="muted">Структура:</label><input type="text" id="lgS" value="' + r.struct + '" /><label class="muted">Энергия:</label><input type="text" id="lgE" value="' + r.energy + '" /><label class="muted">Пища:</label><input type="text" id="lgF" value="' + r.food + '" /><label class="muted">Вода:</label><input type="text" id="lgW" value="' + r.water + '" /><label class="muted">Цреке:</label><input type="text" id="lgT" value="' + r.tsreke + '" /></div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveLogRow(' + idx + ')">Сохранить</button></div>'); }
+async function saveLogRow(idx) { Object.assign(worldState.dailyLog[idx], { struct: document.getElementById('lgS').value.trim(), energy: document.getElementById('lgE').value.trim(), food: document.getElementById('lgF').value.trim(), water: document.getElementById('lgW').value.trim(), tsreke: document.getElementById('lgT').value.trim() }); closeCardModal(); renderStats(); await saveToCloud(); }
+async function addLogRowModal() { if (!canEditWorld()) return showDmJoke(); const nextD = (worldState.dailyLog.length ? Math.max.apply(null, worldState.dailyLog.map(function(x) { return Number(x.day); })) : 0) + 1; worldState.dailyLog.push({ day: nextD, struct: "", energy: "", food: "", water: "", tsreke: "" }); renderStats(); await saveToCloud(); }
 
 function downloadHistoryTxt() {
   const s = worldState.stats;
-  const lines = [
-    "=== ХРОНИКА ПОЛЁТА АККО (День " + worldState.route.currentDay + " / " + worldState.route.totalDays + ") ===",
-    "Дата в кампании: " + getFantasyDate(worldState.route.currentDay),
-    "Пройдено пути: " + Math.round((worldState.route.currentDay / 78) * 4100) + " из 4100 км",
-    "",
-    "--- ТЕКУЩИЕ ХАРАКТЕРИСТИКИ ---",
-    "Структура: " + s.struct + "% (" + s.structRate + ")",
-    "Энергохранилище: " + s.energy + " ед. (" + s.energyRate + ")",
-    "Пища: " + s.food + " ед. (расход: " + s.foodRate + ", прибыль: " + (s.foodGain || "+0/день") + ")",
-    "Вода: " + s.water + " (" + s.waterRate + ")",
-    "Цреке: " + s.tsreke,
-    "Полёт: " + s.speed + " | " + s.altitude,
-    "Камушки пульта: " + worldState.gems.map(function(g) { return g.name + (g.active ? " [ВСТАВЛЕН]" : " [нет]"); }).join(", "),
-    "",
-    "--- ЖИТЕЛИ И НИПЫ ---",
-    "Жители: " + (worldState.residents || []).map(function(r) { return r.name + (r.count ? " (" + r.count + ")" : ""); }).join("; "),
-    "НИПы: " + (worldState.npcs || []).map(function(n) { return n.name + " — " + n.note; }).join("; "),
-    "",
-    "--- ТЕКУЩИЕ ЭФФЕКТЫ ---"
-  ];
-  (worldState.effects || []).forEach(function(e) { lines.push(e.title + (e.desc ? " (" + e.desc + ")" : "")); });
-  lines.push("", "--- ЖУРНАЛ ПО ДНЯМ ---");
-  (worldState.dailyLog || []).forEach(function(r) {
-    lines.push("День " + r.day + ": Структура=" + (r.struct || "—") + " | Энергия=" + (r.energy || "—") + " | Пища=" + (r.food || "—") + " | Вода=" + (r.water || "—") + " | Цреке=" + (r.tsreke || "—"));
-  });
-  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "Akko_Day_" + worldState.route.currentDay + ".txt";
-  a.click();
+  const lines = ["=== ХРОНИКА ПОЛЁТА АККО (День " + worldState.route.currentDay + " / 78) ===", "Дата: " + getFantasyDate(worldState.route.currentDay), "Структура: " + s.struct + "% | Энергия: " + s.energy + " | Пища: " + s.food + " | Вода: " + s.water + " | Цреке: " + s.tsreke, "", "--- ЖУРНАЛ ПО ДНЯМ ---"];
+  (worldState.dailyLog || []).forEach(function(r) { lines.push("День " + r.day + ": Стр=" + (r.struct||"—") + " | Энерг=" + (r.energy||"—") + " | Пища=" + (r.food||"—") + " | Вода=" + (r.water||"—") + " | Цреке=" + (r.tsreke||"—")); });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })); a.download = "Akko_Day_" + worldState.route.currentDay + ".txt"; a.click();
 }
 
 function getSteps(key) { worldState.customSteps = worldState.customSteps || { struct: [-5, -1, 1, 5], energy: [-5, -1, 1, 5], food: [-5, -1, 1, 5], water: [-1, 1] }; return worldState.customSteps[key] || [-5, -1, 1, 5]; }
 function editStepsModal(key, label) { if (!canEditWorld()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Кнопки шага: ' + label + '</h3><input type="text" id="stepsInp" value="' + getSteps(key).join(', ') + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveSteps(\'' + key + '\')">Сохранить</button></div>'); }
 async function saveSteps(key) { const nums = document.getElementById('stepsInp').value.split(',').map(function(s) { return Number(s.trim()); }).filter(function(n) { return !isNaN(n) && n !== 0; }); if (nums.length) { worldState.customSteps = worldState.customSteps || {}; worldState.customSteps[key] = nums; renderStats(); await saveToCloud(); } closeCardModal(); }
 
-async function adjustStat(k, d) { if (!canEditWorld()) return showDmJoke(); worldState.stats[k] = Math.max(0, Number(worldState.stats[k]) + d); logActivity("изменено «" + k + "» на " + (d > 0 ? "+" + d : d) + " (стало: " + worldState.stats[k] + ")"); renderStats(); await saveToCloud(); }
+async function adjustStat(k, d) { if (!canEditWorld()) return showDmJoke(); worldState.stats[k] = Math.max(0, Number(worldState.stats[k]) + d); logActivity("изменено «" + k + "» на " + (d > 0 ? "+" + d : d)); renderStats(); await saveToCloud(); }
 function editExactStat(k, l) { if (!canEditWorld()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">' + l + '</h3><input type="number" id="exactStatInp" value="' + worldState.stats[k] + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveExactStat(\'' + k + '\')">Сохранить</button></div>'); }
 async function saveExactStat(k) { worldState.stats[k] = Math.max(0, Number(document.getElementById('exactStatInp').value)); logActivity("установлено «" + k + "» = " + worldState.stats[k]); closeCardModal(); renderStats(); await saveToCloud(); }
 function editField(k, l) { if (!canEditWorld()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">' + l + '</h3><textarea id="fieldValInp" rows="3">' + (worldState.stats[k] || "") + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveField(\'' + k + '\')">Сохранить</button></div>'); }
 async function saveField(k) { worldState.stats[k] = document.getElementById('fieldValInp').value.trim(); logActivity("обновлено поле «" + k + "»"); closeCardModal(); renderStats(); await saveToCloud(); }
 async function adjustWater(d) { if (!canEditWorld()) return showDmJoke(); const n = parseInt(String(worldState.stats.water), 10); worldState.stats.water = (isNaN(n) ? Math.max(0, d) : Math.max(0, n + d)) + " ед."; renderStats(); await saveToCloud(); }
 async function setWaterInfinity() { if (!canEditWorld()) return showDmJoke(); worldState.stats.water = "∞ (бесконечно)"; worldState.stats.waterRate = "+∞/день"; renderStats(); await saveToCloud(); }
-async function toggleGem(i) { if (!canEditWorld()) return showDmJoke(); worldState.gems[i].active = !worldState.gems[i].active; logActivity("переключён камень «" + worldState.gems[i].name + "» (" + (worldState.gems[i].active ? "активен" : "вынут") + ")"); renderStats(); await saveToCloud(); }
+async function toggleGem(i) { if (!canEditWorld()) return showDmJoke(); worldState.gems[i].active = !worldState.gems[i].active; logActivity("переключён камень «" + worldState.gems[i].name + "»"); renderStats(); await saveToCloud(); }
 
 function openAdvanceDayModal() {
   if (!canEditWorld()) return showDmJoke();
@@ -715,7 +786,7 @@ async function confirmAdvanceDay() {
   const idx = worldState.dailyLog.findIndex(function(x) { return Number(x.day) === Number(dayFinished); });
   if (idx >= 0) worldState.dailyLog[idx] = entry; else worldState.dailyLog.push(entry);
   worldState.route.currentDay = Math.min(78, dayFinished + 1);
-  logActivity("завершён День " + dayFinished + " → переход на День " + worldState.route.currentDay);
+  logActivity("завершён День " + dayFinished + " → День " + worldState.route.currentDay);
   closeCardModal(); renderAll(); await saveToCloud();
   openCardModal('<h3 style="font-size:20px;">День ' + dayFinished + ' завершён!</h3><p class="muted">Данные записаны в журнал. Рекомендуем сохранить текстовую копию.</p><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn btn-gold" style="flex:1;" onclick="downloadHistoryTxt()">Скачать .txt</button><button class="btn btn-primary" style="flex:1;" onclick="closeCardModal()">Готово</button></div>');
 }
@@ -756,10 +827,11 @@ function initRoutePanZoom() {
 
   let panning = false, startX = 0, startY = 0;
   vp.addEventListener('pointerdown', function(e) {
+    if (addingWorldPinMode) return;
     if (e.button === 1) e.preventDefault();
     panning = true; startX = e.clientX - routeTransform.x; startY = e.clientY - routeTransform.y;
   });
-  window.addEventListener('pointermove', function(e) { if (panning) { routeTransform.x = e.clientX - startX; routeTransform.y = e.clientY - startY; applyRouteTransform(); } });
+  window.addEventListener('pointermove', function(e) { if (panning && !addingWorldPinMode) { routeTransform.x = e.clientX - startX; routeTransform.y = e.clientY - startY; applyRouteTransform(); } });
   window.addEventListener('pointerup', function() { panning = false; });
 }
 function applyRouteTransform() { const l = document.getElementById('routeTransformLayer'); if (l) l.style.transform = "translate(" + routeTransform.x + "px, " + routeTransform.y + "px) scale(" + routeTransform.scale + ")"; }
@@ -787,22 +859,22 @@ function updateRouteVisuals() {
 function buildStatusSelect(val, fn) {
   return '<select class="status-select st-' + val + '" onchange="' + fn + '">' + STATUS_OPTIONS.map(function(o) { return '<option value="' + o.val + '"' + (o.val===val?' selected':'') + '>' + o.label + '</option>'; }).join('') + '</select>';
 }
-function editMainGoal() { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Общая цель</h3><textarea id="mgInp" rows="2">' + worldState.mainGoal + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveMG()">Сохранить</button></div>'); }
+function editMainGoal() { if (!canEditTasks()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Общая цель</h3><textarea id="mgInp" rows="2">' + worldState.mainGoal + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveMG()">Сохранить</button></div>'); }
 async function saveMG() { worldState.mainGoal = document.getElementById('mgInp').value.trim() || worldState.mainGoal; logActivity("обновлена общая цель"); closeCardModal(); renderTasks(); await saveToCloud(); }
 
-function openAddTaskModal(kind) { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Новая задача</h3><input type="text" id="ntT" placeholder="Текст..." /><select id="ntS">' + STATUS_OPTIONS.map(function(o) { return '<option value="' + o.val + '">' + o.label + '</option>'; }).join('') + '</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNT(\'' + kind + '\')">Добавить</button></div>'); }
+function openAddTaskModal(kind) { if (!canEditTasks()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Новая задача</h3><input type="text" id="ntT" placeholder="Текст..." /><select id="ntS">' + STATUS_OPTIONS.map(function(o) { return '<option value="' + o.val + '">' + o.label + '</option>'; }).join('') + '</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNT(\'' + kind + '\')">Добавить</button></div>'); }
 async function saveNT(kind) { const title = document.getElementById('ntT').value.trim(); if (!title) return; const status = document.getElementById('ntS').value; if (kind === 'board') worldState.boardTasks.push({ id: "bt_"+Date.now(), status: status, title: title }); else worldState.globalTasks.push({ id: "gt_"+Date.now(), status: status, title: title, subs: [] }); logActivity("добавлена задача «" + title + "»"); closeCardModal(); renderTasks(); await saveToCloud(); }
-function editTaskModal(kind, i) { if (!canEditTasksAndParty()) return showDmJoke(); const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i]; openCardModal('<h3 style="font-size:19px;">Редактировать текст</h3><textarea id="etInp" rows="2">' + item.title + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitTaskText(\'' + kind + '\',' + i + ')">Сохранить</button></div>'); }
+function editTaskModal(kind, i) { if (!canEditTasks()) return showDmJoke(); const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i]; openCardModal('<h3 style="font-size:19px;">Редактировать текст</h3><textarea id="etInp" rows="2">' + item.title + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitTaskText(\'' + kind + '\',' + i + ')">Сохранить</button></div>'); }
 async function commitTaskText(kind, i) { const v = document.getElementById('etInp').value.trim(); if (!v) return; if (kind === 'board') worldState.boardTasks[i].title = v; else worldState.globalTasks[i].title = v; logActivity("изменён текст задачи «" + v + "»"); closeCardModal(); renderTasks(); await saveToCloud(); }
-async function changeTaskStatus(kind, i, v) { if (!canEditTasksAndParty()) { renderTasks(); return showDmJoke(); } const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i]; item.status = v; logActivity("статус задачи «" + item.title + "» → " + v); renderTasks(); await saveToCloud(); }
-async function deleteTaskItem(kind, i) { if (!canEditTasksAndParty()) return showDmJoke(); const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i]; logActivity("удалена задача «" + item.title + "»"); if (kind === 'board') worldState.boardTasks.splice(i, 1); else worldState.globalTasks.splice(i, 1); renderTasks(); await saveToCloud(); }
+async function changeTaskStatus(kind, i, v) { if (!canEditTasks()) { renderTasks(); return showDmJoke(); } const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i]; item.status = v; logActivity("статус задачи «" + item.title + "» → " + v); renderTasks(); await saveToCloud(); }
+async function deleteTaskItem(kind, i) { if (!canEditTasks()) return showDmJoke(); const item = kind === 'board' ? worldState.boardTasks[i] : worldState.globalTasks[i]; logActivity("удалена задача «" + item.title + "»"); if (kind === 'board') worldState.boardTasks.splice(i, 1); else worldState.globalTasks.splice(i, 1); renderTasks(); await saveToCloud(); }
 
-function addSubtaskModal(i) { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Подзадача</h3><input type="text" id="nsT" placeholder="Текст..." /><select id="nsS">' + STATUS_OPTIONS.map(function(o) { return '<option value="' + o.val + '">' + o.label + '</option>'; }).join('') + '</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveSub(' + i + ')">Добавить</button></div>'); }
+function addSubtaskModal(i) { if (!canEditTasks()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Подзадача</h3><input type="text" id="nsT" placeholder="Текст..." /><select id="nsS">' + STATUS_OPTIONS.map(function(o) { return '<option value="' + o.val + '">' + o.label + '</option>'; }).join('') + '</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveSub(' + i + ')">Добавить</button></div>'); }
 async function saveSub(i) { const text = document.getElementById('nsT').value.trim(); if (!text) return; worldState.globalTasks[i].subs = worldState.globalTasks[i].subs || []; worldState.globalTasks[i].subs.push({ status: document.getElementById('nsS').value, text: text }); logActivity("добавлена подзадача «" + text + "»"); closeCardModal(); renderTasks(); await saveToCloud(); }
-function editSubModal(gi, si) { if (!canEditTasksAndParty()) return showDmJoke(); const s = worldState.globalTasks[gi].subs[si]; openCardModal('<h3 style="font-size:19px;">Редактировать подзадачу</h3><textarea id="esInp" rows="2">' + s.text + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitSub(' + gi + ',' + si + ')">Сохранить</button></div>'); }
+function editSubModal(gi, si) { if (!canEditTasks()) return showDmJoke(); const s = worldState.globalTasks[gi].subs[si]; openCardModal('<h3 style="font-size:19px;">Редактировать подзадачу</h3><textarea id="esInp" rows="2">' + s.text + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitSub(' + gi + ',' + si + ')">Сохранить</button></div>'); }
 async function commitSub(gi, si) { const v = document.getElementById('esInp').value.trim(); if (!v) return; worldState.globalTasks[gi].subs[si].text = v; closeCardModal(); renderTasks(); await saveToCloud(); }
-async function changeSubStatus(gi, si, v) { if (!canEditTasksAndParty()) { renderTasks(); return showDmJoke(); } worldState.globalTasks[gi].subs[si].status = v; renderTasks(); await saveToCloud(); }
-async function deleteSubtask(gi, si) { if (!canEditTasksAndParty()) return showDmJoke(); worldState.globalTasks[gi].subs.splice(si, 1); renderTasks(); await saveToCloud(); }
+async function changeSubStatus(gi, si, v) { if (!canEditTasks()) { renderTasks(); return showDmJoke(); } worldState.globalTasks[gi].subs[si].status = v; renderTasks(); await saveToCloud(); }
+async function deleteSubtask(gi, si) { if (!canEditTasks()) return showDmJoke(); worldState.globalTasks[gi].subs.splice(si, 1); renderTasks(); await saveToCloud(); }
 
 function onDragStart(e, listType, idx, extra) { dragInfo = { listType: listType, idx: idx, extra: extra }; e.currentTarget.classList.add('dragging'); }
 function onDragOver(e) { e.preventDefault(); }
@@ -815,30 +887,30 @@ async function onDropItem(e, listType, targetIdx, extra) {
   dragInfo = null; renderTasks(); renderParty(); await saveToCloud();
 }
 
-function addCharacterModal() { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Добавить персонажа</h3><input type="text" id="nhN" placeholder="Имя..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveChar()">Добавить</button></div>'); }
+function addCharacterModal() { if (!canManageHeroes()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Добавить персонажа</h3><input type="text" id="nhN" placeholder="Имя..." /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveChar()">Добавить</button></div>'); }
 async function saveChar() { const hero = document.getElementById('nhN').value.trim(); if (!hero) return; worldState.party.push({ hero: hero, avatar: "", goals: [] }); logActivity("добавлен персонаж «" + hero + "»"); closeCardModal(); renderParty(); await saveToCloud(); }
-function editHeroModal(hi) { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Редактировать имя</h3><input type="text" id="ehInp" value="' + worldState.party[hi].hero + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHero(' + hi + ')">Сохранить</button></div>'); }
+function editHeroModal(hi) { if (!canManageHeroes()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Редактировать имя</h3><input type="text" id="ehInp" value="' + worldState.party[hi].hero + '" /><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHero(' + hi + ')">Сохранить</button></div>'); }
 async function commitHero(hi) { const v = document.getElementById('ehInp').value.trim(); if (v) { worldState.party[hi].hero = v; logActivity("изменено имя персонажа на «" + v + "»"); } closeCardModal(); renderParty(); await saveToCloud(); }
+async function moveHero(hi, dir) { if (!canManageHeroes()) return showDmJoke(); const ni = hi + dir; if (ni < 0 || ni >= worldState.party.length) return; const tmp = worldState.party[hi]; worldState.party[hi] = worldState.party[ni]; worldState.party[ni] = tmp; renderParty(); await saveToCloud(); }
+async function deleteHero(hi) { if (!canManageHeroes()) return showDmJoke(); const old = worldState.party[hi]?.hero || ""; worldState.party.splice(hi, 1); logActivity("удалён персонаж «" + old + "»"); renderParty(); await saveToCloud(); }
 
 function openAddHeroGoalModal(pre) {
-  if (!canEditTasksAndParty()) return showDmJoke();
+  if (!canEditPartyGoals()) return showDmJoke();
   const sel = pre || 0;
   openCardModal('<h3 style="font-size:19px;">Новая цель</h3><select id="hsI">' + worldState.party.map(function(p, i) { return '<option value="' + i + '"' + (i===sel?' selected':'') + '>' + p.hero + '</option>'; }).join('') + '</select><input type="text" id="hgT" placeholder="Цель..." /><select id="hgS">' + STATUS_OPTIONS.map(function(o) { return '<option value="' + o.val + '">' + o.label + '</option>'; }).join('') + '</select><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveHG()">Добавить</button></div>');
 }
-async function saveHG() { const idx = Number(document.getElementById('hsI').value), text = document.getElementById('hgT').value.trim(); if (!text) return; worldState.party[idx].goals = worldState.party[idx].goals || []; worldState.party[idx].goals.push({ status: document.getElementById('hgS').value, text: text }); logActivity("добавлена цель персонажа " + worldState.party[idx].hero + ": «" + text + "»"); closeCardModal(); renderParty(); await saveToCloud(); }
-function editHeroGoalModal(hi, gi) { if (!canEditTasksAndParty()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Редактировать цель</h3><textarea id="ehgInp" rows="2">' + worldState.party[hi].goals[gi].text + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHeroGoal(' + hi + ',' + gi + ')">Сохранить</button></div>'); }
-async function commitHeroGoal(hi, gi) { const v = document.getElementById('ehgInp').value.trim(); if (v) { worldState.party[hi].goals[gi].text = v; logActivity("изменена цель персонажа " + worldState.party[hi].hero + ": «" + v + "»"); } closeCardModal(); renderParty(); await saveToCloud(); }
-async function changeHeroGoalStatus(hi, gi, v) { if (!canEditTasksAndParty()) { renderParty(); return showDmJoke(); } worldState.party[hi].goals[gi].status = v; logActivity("статус цели (" + worldState.party[hi].hero + ") → " + v); renderParty(); await saveToCloud(); }
-async function deleteHeroGoal(hi, gi) { if (!canEditTasksAndParty()) return showDmJoke(); logActivity("удалена цель (" + worldState.party[hi].hero + ")"); worldState.party[hi].goals.splice(gi, 1); renderParty(); await saveToCloud(); }
+async function saveHG() { const idx = Number(document.getElementById('hsI').value), text = document.getElementById('hgT').value.trim(); if (!text) return; worldState.party[idx].goals = worldState.party[idx].goals || []; worldState.party[idx].goals.push({ status: document.getElementById('hgS').value, text: text }); logActivity("добавлена цель (" + worldState.party[idx].hero + "): «" + text + "»"); closeCardModal(); renderParty(); await saveToCloud(); }
+function editHeroGoalModal(hi, gi) { if (!canEditPartyGoals()) return showDmJoke(); openCardModal('<h3 style="font-size:19px;">Редактировать цель</h3><textarea id="ehgInp" rows="2">' + worldState.party[hi].goals[gi].text + '</textarea><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="commitHeroGoal(' + hi + ',' + gi + ')">Сохранить</button></div>'); }
+async function commitHeroGoal(hi, gi) { const v = document.getElementById('ehgInp').value.trim(); if (v) { worldState.party[hi].goals[gi].text = v; logActivity("изменена цель (" + worldState.party[hi].hero + "): «" + v + "»"); } closeCardModal(); renderParty(); await saveToCloud(); }
+async function changeHeroGoalStatus(hi, gi, v) { if (!canEditPartyGoals()) { renderParty(); return showDmJoke(); } worldState.party[hi].goals[gi].status = v; logActivity("статус цели (" + worldState.party[hi].hero + ") → " + v); renderParty(); await saveToCloud(); }
+async function deleteHeroGoal(hi, gi) { if (!canEditPartyGoals()) return showDmJoke(); logActivity("удалена цель (" + worldState.party[hi].hero + ")"); worldState.party[hi].goals.splice(gi, 1); renderParty(); await saveToCloud(); }
 
-// --- РЕДАКТИРОВАНИЕ И ДОБАВЛЕНИЕ ВОПРОСОВ ---
 function addQuestionModal(role) {
   if (currentRole !== 'admin') return;
   openCardModal('<h3 style="font-size:19px;">Новый вопрос (' + (role === 'player' ? 'Игрокам' : 'Мастеру') + ')</h3><div style="text-align:left;"><label class="muted">Текст вопроса:</label><input type="text" id="nqText" /><label class="muted">Эталонный ответ:</label><input type="text" id="nqAns" /><label class="muted">Ключевые слова (через запятую):</label><input type="text" id="nqKw" />' + (role === 'player' ? '<label style="display:flex; gap:6px; margin-top:6px;"><input type="checkbox" id="nqTypo" style="width:auto;" checked /> Шуточная поправка при опечатке</label>' : '') + '</div><div style="display:flex; gap:8px; margin-top:10px;"><button class="btn" style="flex:1;" onclick="closeCardModal()">Отмена</button><button class="btn btn-primary" style="flex:1;" onclick="saveNewQuestion(\'' + role + '\')">Добавить</button></div>');
 }
 async function saveNewQuestion(role) {
-  const q = document.getElementById('nqText').value.trim();
-  const a = document.getElementById('nqAns').value.trim();
+  const q = document.getElementById('nqText').value.trim(), a = document.getElementById('nqAns').value.trim();
   if (!q || !a) return;
   const item = { id: role + "_" + Date.now(), q: q, a: a, kw: document.getElementById('nqKw').value.trim() };
   if (role === 'player') { item.typoJoke = document.getElementById('nqTypo').checked; worldState.security.playerQuestions.push(item); }
@@ -859,24 +931,14 @@ async function commitEditQuestion(role, idx) {
   if (role === 'player') list[idx].typoJoke = document.getElementById('eqTypo').checked;
   closeCardModal(); renderAdminPanel(); await saveToCloud();
 }
-async function deleteQuestion(role, idx) {
-  if (currentRole !== 'admin') return;
-  if (role === 'player') worldState.security.playerQuestions.splice(idx, 1); else worldState.security.dmQuestions.splice(idx, 1);
-  renderAdminPanel(); await saveToCloud();
-}
+async function deleteQuestion(role, idx) { if (currentRole !== 'admin') return; if (role === 'player') worldState.security.playerQuestions.splice(idx, 1); else worldState.security.dmQuestions.splice(idx, 1); renderAdminPanel(); await saveToCloud(); }
 
 async function saveAdminPinOnly() { if (currentRole !== 'admin') return; const p = document.getElementById('cfgAdminPin').value.trim(); if (p) worldState.security.adminPin = p; await saveToCloud(); showD20Result(20, "PIN обновлён", "Новый код Администратора сохранён."); }
 async function toggleMaintenance() { if (currentRole === 'admin') { worldState.maintenance = !worldState.maintenance; logActivity("режим ремонта: " + (worldState.maintenance ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН")); renderAll(); await saveToCloud(); } }
 async function clearAlerts() { if (currentRole === 'admin') { worldState.alerts = []; renderLogsPanel(); await saveToCloud(); } }
 async function clearActivityLog() { if (currentRole === 'admin') { worldState.activityLog = []; worldState.lockedClicksCount = 0; renderLogsPanel(); await saveToCloud(); } }
 
-function exportFullBackupJson() {
-  const blob = new Blob([JSON.stringify(worldState, null, 2)], { type: "application/json;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "Akko_Full_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
-  a.click();
-}
+function exportFullBackupJson() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(worldState, null, 2)], { type: "application/json;charset=utf-8" })); a.download = "Akko_Full_Backup_" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); }
 function importFullBackupJson(e) {
   const file = e.target.files[0];
   if (!file || currentRole !== 'admin') return;
@@ -886,10 +948,14 @@ function importFullBackupJson(e) {
       const parsed = JSON.parse(ev.target.result);
       if (parsed && parsed.stats) {
         worldState = parsed;
-        applyAppearance(); renderAll(); await saveToCloud();
-        showD20Result(20, "База восстановлена!", "Все настройки, картинки и записи успешно загружены из резервной копии.");
+        applyAppearance();
+        renderAll();
+        await saveToCloud();
+        showD20Result(20, "База восстановлена!", "Резервная копия успешно загружена.");
       }
-    } catch (_) { showD20Result(1, "Ошибка файла", "Не удалось прочитать файл резервной копии."); }
+    } catch (_) {
+      showD20Result(1, "Ошибка файла", "Не удалось прочитать файл.");
+    }
   };
   r.readAsText(file);
 }
