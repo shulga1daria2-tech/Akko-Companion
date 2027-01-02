@@ -5,14 +5,25 @@ let currentRole = localStorage.getItem('akko_role') || 'guest';
 let selectedChallengeRole = null;
 let activeChallengeItem = null;
 let addingPinMode = false;
+let addingWorldPinMode = false;
 let drawingZoneMode = false;
 let redrawZoneId = null;
+let pendingPlaceBind = null;
 let currentPolygonPoints = [];
 let currentLevelIdx = 0;
 
 let worldState = {
   maintenance: false,
-  partyWidth: 760,
+  partyWidth: 820,
+  playerPermissions: {
+    editTasks: true,
+    editPartyGoals: true,
+    manageHeroes: true,
+    uploadAvatars: true,
+    editWorldPins: true,
+    editZones: false,
+    editStats: false
+  },
   appearance: {
     customBg: "",
     bgScale: 500,
@@ -195,6 +206,7 @@ let worldState = {
     }
   ],
   zones: [],
+  worldPins: [],
   route: { currentDay: 6, totalDays: 78, totalKm: 4100 },
   mainGoal: "Вернуть управление Акко и не дать ему самоуничтожиться о Чульт",
   boardTasks: [
