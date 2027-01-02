@@ -2,6 +2,7 @@ let dragInfo = null;
 let routeTransform = { scale: 1, x: 0, y: 0 };
 let lvlTransform = { scale: 1, x: 0, y: 0 };
 let isSavingNow = false;
+let hasLoadedCloud = false;
 
 function canEditWorld() { return currentRole === 'dm' || currentRole === 'admin'; }
 function canEditTasksAndParty() { return currentRole === 'player' || currentRole === 'dm' || currentRole === 'admin'; }
@@ -18,9 +19,11 @@ function logActivity(actionText) {
 }
 
 function showDmJoke() {
-  worldState.lockedClicksCount = (worldState.lockedClicksCount || 0) + 1;
-  logActivity("попытка нажать закрытую кнопку/зону Мастера (всего: " + worldState.lockedClicksCount + ")");
-  saveToCloud();
+  if (hasLoadedCloud) {
+    worldState.lockedClicksCount = (worldState.lockedClicksCount || 0) + 1;
+    logActivity("попытка нажать закрытую кнопку/зону Мастера (всего: " + worldState.lockedClicksCount + ")");
+    saveToCloud();
+  }
   const list = worldState.jokes || [];
   const j = list.length ? list[Math.floor(Math.random() * list.length)] : { title: "Барьер Мастера", text: "У вас нет доступа для изменения параметров острова.", img: "" };
   const imgHtml = j.img ? '<img src="' + j.img + '" style="max-width:180px; max-height:110px; object-fit:contain; display:block; margin:6px auto; border-radius:6px;" />' : '';
@@ -49,15 +52,23 @@ async function loadFromCloud() {
     const res = await fetch(DB_URL + "/" + DATA_NODE + ".json?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if (data && data.stats) mergeCloudData(data);
-    else await saveToCloud();
+    if (data && data.stats) {
+      mergeCloudData(data);
+    }
+    hasLoadedCloud = true;
     setSyncStatus(true, "Акко синхронизирован");
-  } catch (e) { setSyncStatus(false, "Офлайн (" + e.message + ")"); }
+  } catch (e) {
+    setSyncStatus(false, "Офлайн-режим (запись заблокирована до синхронизации)");
+  }
   applyAppearance();
   renderAll();
 }
 
 async function saveToCloud() {
+  if (!hasLoadedCloud) {
+    setSyncStatus(false, "Сначала дождитесь загрузки из облака!");
+    return;
+  }
   isSavingNow = true;
   setSyncStatus(true, "Сохранение...");
   try {
@@ -86,12 +97,12 @@ setInterval(async function() {
     const data = await res.json();
     if (data && data.stats && !isSavingNow) {
       mergeCloudData(data);
+      hasLoadedCloud = true;
       applyAppearance();
       renderAll();
     }
   } catch (_) {}
 }, 10000);
-
 
 function applyAppearance() {
   const ap = worldState.appearance || {};
@@ -261,12 +272,12 @@ function checkLockout() {
   return locked;
 }
 function openAuthModal() { checkLockout(); cancelChallenge(); document.getElementById('authModal').classList.add('open'); }
-async function enterAsGuest() {
+function enterAsGuest() {
   currentRole = 'guest'; localStorage.setItem('akko_role', 'guest');
   document.getElementById('authModal').classList.remove('open');
-  logActivity("вошёл в систему в режиме Гостя");
-  renderAll(); await saveToCloud();
+  renderAll();
 }
+
 
 function selectLoginRole(role) {
   if (checkLockout()) return showD20Result(1, "Вход заблокирован на 24 часа", "Вы исчерпали 5 попыток. Доступен только режим Гостя.");
