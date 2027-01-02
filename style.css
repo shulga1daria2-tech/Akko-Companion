@@ -9,7 +9,7 @@
   --crimson: #8F3329;
   --sage: #4E6E50;
   --slate: #3D5B70;
-  --party-width: 760px;
+  --party-width: 820px;
   --card-tex: none;
   --card-tex-size: 320px;
   --card-tex-opacity: 0.18;
@@ -39,7 +39,6 @@ h1, h2, h3 {
   color: var(--crimson);
 }
 
-/* Винтажные карточки с двойной рамкой и настраиваемой текстурой пергамента */
 .gothic-card {
   background-color: rgba(250, 244, 232, 0.96);
   border: 1.5px solid var(--gold);
@@ -132,7 +131,7 @@ h1, h2, h3 {
   }
   .akko-3col { display: grid; grid-template-columns: 1.05fr 1fr 0.95fr; gap: 12px; align-items: start; }
   .tasks-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-  .route-layout { display: grid; grid-template-columns: 1fr 230px; gap: 12px; align-items: start; }
+  .route-layout { display: grid; grid-template-columns: 1fr 240px; gap: 12px; align-items: start; }
 }
 
 .party-narrow { max-width: var(--party-width); width: 100%; margin: 0 auto; }
@@ -140,7 +139,7 @@ h1, h2, h3 {
 .btn {
   border: 1px solid var(--gold); background: var(--bg-box); color: var(--ink);
   padding: 4px 8px; font-family: 'Neucha', cursive; font-size: 13px; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   border-radius: 6px; white-space: nowrap;
 }
 .btn:hover { background: #E3D3B6; }
@@ -148,6 +147,24 @@ h1, h2, h3 {
 .btn-primary:hover { background: #7A2920; }
 .btn-gold { background: #E6D2AE; border-color: var(--gold); color: var(--ink); }
 .btn-sm { padding: 2px 7px; font-size: 12px; }
+
+/* Крупная выразительная кнопка «Завершить день» с солнцем и луной */
+.btn-day-end {
+  padding: 7px 14px;
+  font-family: 'Pangolin', cursive;
+  font-size: 15px;
+  background: linear-gradient(135deg, #9B382D 0%, #742219 100%);
+  border: 1.5px solid #D4A656;
+  color: #FAF4E8;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px rgba(116, 34, 25, 0.28);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn-day-end:hover {
+  background: linear-gradient(135deg, #AD4135 0%, #85281E 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(116, 34, 25, 0.36);
+}
 
 .seg-tabs { display: flex; border: 1px solid var(--gold); margin-bottom: 8px; background: var(--bg-box); border-radius: 6px; overflow: hidden; }
 .seg-tab {
@@ -198,7 +215,6 @@ model-viewer { width: 100%; height: 100%; background-color: #EFE5D3; --poster-co
 .panzoom-viewport:active { cursor: grabbing; }
 .panzoom-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; }
 
-/* Полноэкранный режим карты уровня от верха до низа (94vh) */
 .fullscreen-overlay {
   position: fixed; inset: 0; z-index: 95;
   background: rgba(18, 14, 11, 0.9);
@@ -208,7 +224,7 @@ model-viewer { width: 100%; height: 100%; background-color: #EFE5D3; --poster-co
 .fullscreen-overlay.open { display: flex; }
 .fs-grid {
   display: grid;
-  grid-template-columns: 270px min(89vh, 64vw) 125px;
+  grid-template-columns: 280px min(89vh, 64vw) 125px;
   gap: 10px;
   align-items: stretch;
   max-width: 98vw;
@@ -251,7 +267,6 @@ model-viewer { width: 100%; height: 100%; background-color: #EFE5D3; --poster-co
 .excel-table th, .excel-table td { border: 1px solid var(--gold-dim); padding: 3px 4px; }
 .excel-table th { background: #E5D5B7; color: var(--crimson); font-weight: normal; }
 
-/* Винтажные палитры для магических камней */
 .gems-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
 .gem-chip {
   flex: 1; min-width: 66px; padding: 5px 7px; border: 1.5px solid var(--gold-dim); border-radius: 999px;
@@ -294,9 +309,60 @@ select.st-unknown { background: #E6DFD3; border-color: #8C7F70; color: #54493E; 
 .drag-handle { cursor: grab; color: var(--ink-muted); padding: 0 4px; user-select: none; font-size: 15px; }
 .dragging { opacity: 0.45; }
 
-.hero-avatar {
-  width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--gold);
-  object-fit: cover; background: var(--bg-card); flex-shrink: 0;
+/* Крупные аватарки персонажей слева от целей */
+.hero-card-layout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+@media (max-width: 600px) {
+  .hero-card-layout { flex-direction: column; align-items: stretch; }
+}
+.hero-profile-col {
+  width: 142px;
+  min-width: 142px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.hero-avatar-lg {
+  width: 126px;
+  height: 126px;
+  border-radius: 14px;
+  border: 2px solid var(--gold);
+  object-fit: cover;
+  background: var(--bg-card);
+  box-shadow: 0 3px 10px rgba(36, 27, 21, 0.14);
+}
+.hero-goals-col { flex: 1; min-width: 0; }
+
+/* Метки на карте мира */
+.world-pin-marker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.world-pin-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid #FAF4E8;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+}
+.world-pin-label {
+  background: rgba(250, 244, 232, 0.94);
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  margin-top: 2px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
 .route-viewport {
@@ -319,11 +385,12 @@ select.st-unknown { background: #E6DFD3; border-color: #8C7F70; color: #54493E; 
 }
 .modal-backdrop.open { display: flex; }
 
+/* Увеличенное окно входа и проверок с круглой внутренней рамкой */
 .scroll-modal {
-  width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+  width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
   background-color: #FAF4E8; color: var(--ink); border: 2px solid var(--gold);
-  padding: 22px 18px; position: relative; text-align: center;
-  box-shadow: 0 16px 42px rgba(0,0,0,0.4);
+  padding: 26px 22px; position: relative; text-align: center;
+  box-shadow: 0 16px 42px rgba(0,0,0,0.42);
   clip-path: polygon(
     1% 2%, 8% 0.4%, 17% 1.6%, 28% 0.2%, 41% 1.5%, 54% 0.3%, 68% 1.7%, 81% 0.4%, 92% 1.5%, 99% 0.8%,
     99.6% 12%, 98.7% 26%, 99.8% 42%, 98.8% 58%, 99.7% 74%, 98.9% 88%, 99.4% 98%,
@@ -338,20 +405,29 @@ select.st-unknown { background: #E6DFD3; border-color: #8C7F70; color: #54493E; 
   clip-path: none;
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  padding: 36px 28px;
+  padding: 44px 36px;
 }
 
-.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .role-card {
-  background: var(--bg-box); border: 1.5px solid var(--gold-dim); padding: 10px 8px;
-  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 10px;
+  background: var(--bg-box); border: 1.5px solid var(--gold-dim); padding: 12px 10px;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 12px;
 }
 .role-card:hover { border-color: var(--crimson); }
 .role-img-box {
-  width: 96px; height: 96px; border: 1px solid var(--gold-dim); border-radius: 8px;
+  width: 132px; height: 132px; border: 2px solid var(--gold); border-radius: 50%;
   display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg-card);
+  box-shadow: 0 3px 10px rgba(36, 27, 21, 0.12);
 }
 .role-img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+.dice-circle-frame {
+  width: 142px; height: 142px; border-radius: 50%; border: 2px solid var(--gold);
+  background: var(--bg-card); margin: 8px auto;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  box-shadow: 0 4px 12px rgba(36, 27, 21, 0.16);
+}
+.dice-circle-frame img { width: 100%; height: 100%; object-fit: cover; }
 
 .maintenance-screen {
   position: fixed; inset: 0; z-index: 90; background: var(--bg-parchment);
